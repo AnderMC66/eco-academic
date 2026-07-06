@@ -6,6 +6,7 @@ import { GetTemasByMateriaHandler } from '@/application/temas';
 import { Card, MicroLabel } from '@/components/ui';
 import { MarkdownRenderer } from '@/components/content/MarkdownRenderer';
 import { getIcon } from '@/lib/icon-map';
+import { HERRAMIENTAS_REGISTRY } from '@/components/tools/registry';
 
 interface MateriaPageParams {
   params: Promise<{ slug: string }>;
@@ -55,12 +56,10 @@ export default async function MateriaPage({ params }: MateriaPageParams) {
           </h2>
           <MarkdownRenderer>{tema.bodyMd}</MarkdownRenderer>
 
-          {tema.tieneHerramienta && (
+          {tema.tieneHerramienta && tema.herramientaRef && HERRAMIENTAS_REGISTRY[tema.herramientaRef] && (
             <Card style={{ marginTop: 16 }}>
               <MicroLabel>Herramienta interactiva</MicroLabel>
-              <p style={{ marginTop: 8, color: 'var(--text-muted)' }}>
-                Próximamente: {tema.herramientaRef}
-              </p>
+              <div style={{ marginTop: 12 }}>{createElement(HERRAMIENTAS_REGISTRY[tema.herramientaRef])}</div>
             </Card>
           )}
         </section>
