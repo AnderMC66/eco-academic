@@ -7,3 +7,5 @@ export { DeleteTemaHandler } from './commands/DeleteTemaHandler';
 
 export type { GetTemasByMateriaQuery } from './queries/GetTemasByMateriaQuery';
 export { GetTemasByMateriaHandler } from './queries/GetTemasByMateriaHandler';
+export type { GetTemaByIdQuery } from './queries/GetTemaByIdQuery';
+export { GetTemaByIdHandler } from './queries/GetTemaByIdHandler';

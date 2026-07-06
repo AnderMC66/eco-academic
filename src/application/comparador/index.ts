@@ -16,6 +16,11 @@ export type { UpsertEscenarioRespuestaCommand } from './commands/UpsertEscenario
 export { UpsertEscenarioRespuestaHandler } from './commands/UpsertEscenarioRespuestaHandler';
 
 export { GetEscuelasHandler } from './queries/GetEscuelasHandler';
+export type { GetEscuelaByIdQuery } from './queries/GetEscuelaByIdQuery';
+export { GetEscuelaByIdHandler } from './queries/GetEscuelaByIdHandler';
+
+export type { GetEscenarioByIdQuery } from './queries/GetEscenarioByIdQuery';
+export { GetEscenarioByIdHandler } from './queries/GetEscenarioByIdHandler';
 
 export { GetEscenariosConRespuestasHandler } from './queries/GetEscenariosConRespuestasHandler';
 export type { EscenarioConRespuestas } from './queries/GetEscenariosConRespuestasHandler';

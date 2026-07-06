@@ -6,3 +6,5 @@ export type { DeleteCasoPeruCommand } from './commands/DeleteCasoPeruCommand';
 export { DeleteCasoPeruHandler } from './commands/DeleteCasoPeruHandler';
 
 export { GetCasosPeruHandler } from './queries/GetCasosPeruHandler';
+export type { GetCasoPeruByIdQuery } from './queries/GetCasoPeruByIdQuery';
+export { GetCasoPeruByIdHandler } from './queries/GetCasoPeruByIdHandler';

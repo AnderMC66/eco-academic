@@ -9,3 +9,6 @@ export { DeletePensamientoEventoHandler } from './commands/DeletePensamientoEven
 
 export type { GetPensamientoEventosQuery } from './queries/GetPensamientoEventosQuery';
 export { GetPensamientoEventosHandler } from './queries/GetPensamientoEventosQuery';
+
+export type { GetPensamientoEventoByIdQuery } from './queries/GetPensamientoEventoByIdQuery';
+export { GetPensamientoEventoByIdHandler } from './queries/GetPensamientoEventoByIdHandler';

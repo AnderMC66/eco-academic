@@ -16,3 +16,7 @@ export type { GetCategoriasRecursosQuery } from './queries/GetCategoriasRecursos
 export { GetCategoriasRecursosHandler } from './queries/GetCategoriasRecursosHandler';
 export type { GetRecursosQuery, RecursosPorCategoria } from './queries/GetRecursosQuery';
 export { GetRecursosHandler } from './queries/GetRecursosHandler';
+export type { GetCategoriaRecursoByIdQuery } from './queries/GetCategoriaRecursoByIdQuery';
+export { GetCategoriaRecursoByIdHandler } from './queries/GetCategoriaRecursoByIdHandler';
+export type { GetRecursoByIdQuery } from './queries/GetRecursoByIdQuery';
+export { GetRecursoByIdHandler } from './queries/GetRecursoByIdHandler';

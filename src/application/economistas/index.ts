@@ -8,3 +8,5 @@ export { DeleteEconomistaHandler } from './commands/DeleteEconomistaHandler';
 export { GetEconomistasHandler } from './queries/GetEconomistasHandler';
 export type { GetEconomistaBySlugQuery } from './queries/GetEconomistaBySlugQuery';
 export { GetEconomistaBySlugHandler } from './queries/GetEconomistaBySlugHandler';
+export type { GetEconomistaByIdQuery } from './queries/GetEconomistaByIdQuery';
+export { GetEconomistaByIdHandler } from './queries/GetEconomistaByIdHandler';
