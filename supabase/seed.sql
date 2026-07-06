@@ -1,0 +1,3 @@
+-- Datos de referencia para `supabase db reset` en desarrollo local.
+-- Se completa en la Fase 10 con el contenido migrado desde el sitio estático
+-- (ver scripts/migrate/*.mjs).
