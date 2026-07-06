@@ -1,0 +1,12 @@
+export type { IEconomistaRepository } from './IEconomistaRepository';
+export type { ICasoPeruRepository } from './ICasoPeruRepository';
+export type { IMateriaRepository } from './IMateriaRepository';
+export type { ITemaRepository } from './ITemaRepository';
+export type { IPensamientoEventoRepository, GetPensamientoEventosFiltro } from './IPensamientoEventoRepository';
+export type { IIndicadorRepository, GetIndicadoresFiltro } from './IIndicadorRepository';
+export type { IEscuelaRepository } from './IEscuelaRepository';
+export type { IEscenarioRepository } from './IEscenarioRepository';
+export type { IEscenarioRespuestaRepository } from './IEscenarioRespuestaRepository';
+export type { ICategoriaRecursoRepository } from './ICategoriaRecursoRepository';
+export type { IRecursoRepository } from './IRecursoRepository';
+export type { IConfigRepository } from './IConfigRepository';
