@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "migrate:seed": "node scripts/migrate/generate-seed.mjs",
+    "migrate:verify": "node scripts/migrate/verify-seed.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
@@ -25,6 +27,7 @@
     "three": "^0.185.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
