@@ -6,6 +6,19 @@ import * as cheerio from 'cheerio';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LEGACY_FILE = path.resolve(__dirname, '../../../economia-academica/pensamiento-economico.html');
 
+// El sitio legado enlaza cada <a> a "economistas.html" (sin ancla); acá se
+// resuelve al slug real solo para las figuras que sí tienen perfil propio en
+// la tabla economistas (ver extract-economistas.mjs), para poder linkear a
+// /economistas#slug en vez de repetir el enlace genérico del original.
+const NOMBRE_A_SLUG = {
+  'Adam Smith': 'adam-smith',
+  'David Ricardo': 'ricardo',
+  'Karl Marx': 'karl-marx',
+  'Alfred Marshall': 'marshall',
+  'J. M. Keynes': 'keynes',
+  'Milton Friedman': 'friedman',
+};
+
 export async function extractPensamiento() {
   const html = await readFile(LEGACY_FILE, 'utf-8');
   const $ = cheerio.load(html);
@@ -26,7 +39,11 @@ export async function extractPensamiento() {
       .find('.tl-figuras')
       .first()
       .children()
-      .each((_, fig) => figuras.push($(fig).text().trim()));
+      .each((_, fig) => {
+        const nombre = $(fig).text().trim();
+        const economistaSlug = NOMBRE_A_SLUG[nombre];
+        figuras.push(economistaSlug ? { nombre, economista_slug: economistaSlug } : { nombre });
+      });
 
     eventos.push({ escuela, periodo, titulo, cuerpoMd, cita, figuras, orden: index });
   });

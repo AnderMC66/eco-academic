@@ -335,6 +335,51 @@ export default async function Home() {
           })}
         </div>
       </section>
+
+      {/* CTA */}
+      <section style={{ position: 'relative', overflow: 'hidden', textAlign: 'center' }}>
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(to bottom, var(--background), rgba(5,14,26,0.97), var(--background))',
+          }}
+        />
+        <div style={{ position: 'relative', maxWidth: '48rem', margin: '0 auto', padding: '96px 24px' }}>
+          <MicroLabel>Sin costo · Sin tarjeta</MicroLabel>
+          <h2
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontWeight: 800,
+              fontSize: 'clamp(2.2rem, 4.5vw, 3.2rem)',
+              lineHeight: 1.05,
+              letterSpacing: '-0.03em',
+              marginTop: 18,
+              marginBottom: 18,
+            }}
+          >
+            Empieza a entender la economía
+            <br />
+            <span style={{ color: 'var(--brand)' }}>que te rodea.</span>
+          </h2>
+          <p style={{ fontSize: 16, color: 'var(--text-muted)', lineHeight: 1.75, maxWidth: 460, margin: '0 auto 32px' }}>
+            Accede gratis a materias, simuladores y datos del BCRP. Aprende a tu ritmo, en español, con ejemplos de la
+            economía peruana.
+          </p>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <Link href="/recursos">
+              <Button variant="solid" size="lg">
+                Explorar recursos
+              </Button>
+            </Link>
+            <Link href="/simulador-3d">
+              <Button variant="outline" size="lg">
+                Ver el simulador 3D
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
