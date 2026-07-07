@@ -1,14 +1,42 @@
 'use client';
 
 import { useState } from 'react';
-import type { Escuela } from '@/domain/entities/Escuela';
-import type { EscenarioConRespuestas } from '@/application/comparador';
 import { Card, Tag, MicroLabel } from '@/components/ui';
 import { MarkdownRenderer } from '@/components/content/MarkdownRenderer';
 
+interface EscuelaViewModel {
+  id: string;
+  slug: string;
+  nombre: string;
+  figuras: string;
+  color: string;
+  orden: number;
+}
+
+interface EscenarioRespuestaViewModel {
+  id: string;
+  escenarioId: string;
+  escuelaId: string;
+  diagnosticoMd: string;
+  recetaMd: string;
+  riesgoMd: string;
+  frase: string;
+}
+
+interface EscenarioConRespuestasViewModel {
+  escenario: {
+    id: string;
+    slug: string;
+    titulo: string;
+    descripcion: string;
+    orden: number;
+  };
+  respuestas: EscenarioRespuestaViewModel[];
+}
+
 export interface ComparadorEscuelasProps {
-  escuelas: Escuela[];
-  escenarios: EscenarioConRespuestas[];
+  escuelas: EscuelaViewModel[];
+  escenarios: EscenarioConRespuestasViewModel[];
 }
 
 export function ComparadorEscuelas({ escuelas, escenarios }: ComparadorEscuelasProps) {
