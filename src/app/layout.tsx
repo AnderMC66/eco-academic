@@ -1,7 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Economía para Principiantes',
     template: '%s · EconoAcadémica',
@@ -13,6 +15,10 @@ export const metadata: Metadata = {
     locale: 'es_PE',
     type: 'website',
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#050E1A',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

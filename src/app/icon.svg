@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Economía para Principiantes">
+  <rect width="512" height="512" rx="112" fill="#050E1A"/>
+  <polyline points="96,352 208,240 288,320 416,160"
+            fill="none" stroke="#00C8E8" stroke-width="28"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="416" cy="160" r="30" fill="#F0A500"/>
+</svg>
