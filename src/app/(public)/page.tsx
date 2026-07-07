@@ -13,6 +13,34 @@ const HERRAMIENTAS = [
   { href: '/materias/simulador-hipotesis', nombre: 'Pruebas de Hipótesis', icon: 'flask-conical' },
 ];
 
+// PBI e inflación trimestral del Perú (Q1 2023 – Q4 2024). Serie de
+// referencia del hero, tal como en el sitio anterior — no viene de Supabase.
+const GDP_TRIMESTRAL = [
+  { q: 'Q1 23', pbi: 1.2, inf: 8.8 },
+  { q: 'Q2 23', pbi: 0.7, inf: 8.1 },
+  { q: 'Q3 23', pbi: -0.6, inf: 6.4 },
+  { q: 'Q4 23', pbi: -0.4, inf: 4.2 },
+  { q: 'Q1 24', pbi: 1.8, inf: 3.1 },
+  { q: 'Q2 24', pbi: 3.1, inf: 2.8 },
+  { q: 'Q3 24', pbi: 3.6, inf: 2.5 },
+  { q: 'Q4 24', pbi: 3.9, inf: 2.4 },
+];
+
+function buildMiniChartGeometry(data: typeof GDP_TRIMESTRAL) {
+  const width = 320;
+  const height = 170;
+  const pad = { l: 26, r: 6, t: 8, b: 20 };
+  const xs = data.map((_, i) => pad.l + (i * (width - pad.l - pad.r)) / (data.length - 1));
+  const all = data.flatMap((d) => [d.pbi, d.inf]);
+  const min = Math.min(...all);
+  const max = Math.max(...all);
+  const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * (height - pad.t - pad.b);
+  const line = (key: 'pbi' | 'inf') => data.map((d, i) => `${i ? 'L' : 'M'}${xs[i]},${y(d[key])}`).join(' ');
+  const area = (key: 'pbi' | 'inf') =>
+    `${line(key)} L${xs[xs.length - 1]},${height - pad.b} L${xs[0]},${height - pad.b} Z`;
+  return { width, height, pad, xs, line, area };
+}
+
 export default async function Home() {
   const sp = GetServiceProvider();
 
@@ -24,36 +52,202 @@ export default async function Home() {
 
   const materias = materiasResult.isSuccess ? materiasResult.value! : [];
   const economistas = economistasResult.isSuccess ? economistasResult.value!.slice(0, 3) : [];
-  const indicadores = indicadoresResult.isSuccess ? indicadoresResult.value!.slice(0, 4) : [];
+  const todosIndicadores = indicadoresResult.isSuccess ? indicadoresResult.value! : [];
+  const indicadores = todosIndicadores.slice(0, 4);
+  const penUsd = todosIndicadores.find((i) => i.simbolo === 'PEN/USD');
+  const tasaRef = todosIndicadores.find((i) => i.simbolo === 'BCRP-TASA-REF');
+  const chart = buildMiniChartGeometry(GDP_TRIMESTRAL);
+  const ultimoTrimestre = GDP_TRIMESTRAL[GDP_TRIMESTRAL.length - 1];
 
   return (
     <main>
       {/* Hero */}
-      <section style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-20) 24px var(--space-16)' }}>
-        <MicroLabel>Economía para todos</MicroLabel>
-        <h1
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 'var(--text-hero)',
-            lineHeight: 'var(--leading-tight)',
-            letterSpacing: 'var(--tracking-hero)',
-            marginTop: 12,
-            maxWidth: '38ch',
-          }}
-        >
-          Economía para Principiantes
-        </h1>
-        <p style={{ marginTop: 20, maxWidth: '52ch', color: 'var(--text-muted)', fontSize: 'var(--text-16)' }}>
-          Conceptos fundamentales explicados de forma simple: macroeconomía, microeconomía, estadística,
-          matemáticas y economía política — con datos reales del Perú.
-        </p>
-        <div style={{ display: 'flex', gap: 12, marginTop: 28 }}>
-          <Link href="#materias">
-            <Button variant="solid">Explorar materias</Button>
-          </Link>
-          <Link href="/simulador-3d">
-            <Button variant="outline">Ver simulador 3D</Button>
-          </Link>
+      <section
+        style={{
+          maxWidth: 'var(--container-max)',
+          margin: '0 auto',
+          padding: 'var(--space-20) 24px var(--space-24)',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gap: 48,
+          alignItems: 'center',
+        }}
+      >
+        <div>
+          <MicroLabel>Economía para todos</MicroLabel>
+          <h1
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 'var(--text-hero)',
+              lineHeight: 'var(--leading-tight)',
+              letterSpacing: 'var(--tracking-hero)',
+              marginTop: 12,
+              maxWidth: '38ch',
+            }}
+          >
+            Economía para Principiantes
+          </h1>
+          <p style={{ marginTop: 20, maxWidth: '52ch', color: 'var(--text-muted)', fontSize: 'var(--text-16)' }}>
+            Conceptos fundamentales explicados de forma simple: macroeconomía, microeconomía, estadística,
+            matemáticas y economía política — con datos reales del Perú.
+          </p>
+          <div style={{ display: 'flex', gap: 12, marginTop: 28 }}>
+            <Link href="#materias">
+              <Button variant="solid">Explorar materias</Button>
+            </Link>
+            <Link href="/simulador-3d">
+              <Button variant="outline">Ver simulador 3D</Button>
+            </Link>
+          </div>
+        </div>
+
+        <div style={{ position: 'relative', marginTop: 20, marginBottom: 24 }}>
+          <Card cornerAccent padding={28}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                marginBottom: 20,
+                gap: 12,
+              }}
+            >
+              <div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 10,
+                    color: 'var(--text-muted)',
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    marginBottom: 4,
+                  }}
+                >
+                  Perú · PBI &amp; Inflación trimestral
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: 28,
+                    fontWeight: 700,
+                    lineHeight: 1,
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  +{ultimoTrimestre.pbi}%{' '}
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--data-up)' }}>
+                    ▲ PBI {ultimoTrimestre.q}
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 10,
+                  color: 'var(--data-up)',
+                  background: 'rgba(0,196,122,0.08)',
+                  border: '1px solid rgba(0,196,122,0.2)',
+                  padding: '4px 8px',
+                  borderRadius: 'var(--radius)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                BCRP DATA
+              </div>
+            </div>
+
+            <div style={{ height: 185, marginBottom: 12 }}>
+              <svg viewBox={`0 0 ${chart.width} ${chart.height}`} width="100%" height="100%" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="pbiG" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#00C8E8" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#00C8E8" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="infG" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#F0A500" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#F0A500" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                {[0.25, 0.5, 0.75].map((t) => {
+                  const gy = chart.pad.t + t * (chart.height - chart.pad.t - chart.pad.b);
+                  return (
+                    <line
+                      key={t}
+                      x1={chart.pad.l}
+                      x2={chart.width - chart.pad.r}
+                      y1={gy}
+                      y2={gy}
+                      stroke="rgba(255,255,255,0.04)"
+                      strokeDasharray="3 3"
+                    />
+                  );
+                })}
+                <path d={chart.area('pbi')} fill="url(#pbiG)" />
+                <path d={chart.area('inf')} fill="url(#infG)" />
+                <path d={chart.line('inf')} fill="none" stroke="#F0A500" strokeWidth={1.5} strokeDasharray="5 3" />
+                <path d={chart.line('pbi')} fill="none" stroke="#00C8E8" strokeWidth={2} />
+                {GDP_TRIMESTRAL.map((d, i) => (
+                  <text
+                    key={d.q}
+                    x={chart.xs[i]}
+                    y={chart.height - 6}
+                    fill="#5B7A9A"
+                    fontSize={7}
+                    fontFamily="var(--font-mono)"
+                    textAnchor="middle"
+                  >
+                    {d.q}
+                  </text>
+                ))}
+              </svg>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 20,
+                fontFamily: 'var(--font-mono)',
+                fontSize: 10,
+                color: 'var(--text-muted)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <svg width="20" height="8">
+                  <line x1="0" y1="4" x2="20" y2="4" stroke="#00C8E8" strokeWidth={1.5} />
+                </svg>
+                PBI (%)
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <svg width="20" height="8">
+                  <line x1="0" y1="4" x2="20" y2="4" stroke="#F0A500" strokeWidth={1.5} strokeDasharray="5 3" />
+                </svg>
+                Inflación (%)
+              </div>
+            </div>
+          </Card>
+
+          {penUsd && (
+            <div style={{ position: 'absolute', bottom: -20, left: -20 }}>
+              <Card padding={13} style={{ paddingLeft: 18, paddingRight: 18 }}>
+                <StatBlock
+                  label="PEN / USD"
+                  value={penUsd.valor}
+                  change={`▲ ${penUsd.cambio}`}
+                  direction={penUsd.direccion}
+                  size="sm"
+                />
+              </Card>
+            </div>
+          )}
+
+          {tasaRef && (
+            <div style={{ position: 'absolute', top: -16, right: -16 }}>
+              <Card padding={13} style={{ paddingLeft: 18, paddingRight: 18, borderColor: 'rgba(240,165,0,0.22)' }}>
+                <StatBlock label="BCRP Tasa Ref." value={tasaRef.valor} valueColor="var(--accent)" size="sm" />
+              </Card>
+            </div>
+          )}
         </div>
       </section>
 
