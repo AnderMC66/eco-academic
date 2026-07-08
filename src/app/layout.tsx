@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   },
   description:
     'Aprende Economía desde cero. Conceptos fundamentales explicados de forma simple: macroeconomía, microeconomía, estadística, matemáticas y economía política.',
+  authors: [{ name: 'RACAPIA.MM', url: 'https://github.com/rodrigocapiz67-tech' }],
+  creator: 'RACAPIA.MM',
   openGraph: {
     siteName: 'EconoAcadémica',
     locale: 'es_PE',

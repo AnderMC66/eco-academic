@@ -99,9 +99,14 @@ export function Footer() {
             color: 'var(--text-muted)',
           }}
         >
-          <span>© 2026 EconoAcadémica · Perú</span>
+          <span>
+            © 2026 EconoAcadémica · Perú · Creado por{' '}
+            <a href="https://github.com/rodrigocapiz67-tech" style={{ color: 'var(--text-muted)' }}>
+              RACAPIA.MM
+            </a>
+          </span>
           <div style={{ display: 'flex', gap: 16 }}>
-            <a href="https://github.com/rodrigocapiz67-tech/economia-academica-next">GitHub</a>
+            <a href="https://github.com/rodrigocapiz67-tech/eco-academic">GitHub</a>
           </div>
         </div>
       </div>
