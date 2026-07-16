@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ParseJsonBody } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { UpsertEscenarioRespuestaHandler } from '../../../../application/comparador/commands/UpsertEscenarioRespuestaHandler';
@@ -13,7 +14,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No tienes permisos para editar respuestas del comparador' }, { status: 403 });
   }
 
-  const body = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
 
   if (!body.escenarioId || !body.escuelaId || !body.diagnosticoMd || !body.recetaMd || !body.riesgoMd || !body.frase) {
     return NextResponse.json(

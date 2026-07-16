@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetMateriasHandler } from '@/application/materias';
 import { Materia } from '@/domain/entities/Materia';
@@ -16,11 +15,9 @@ export default async function MateriasAdminPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Materias</h1>
-        <Link href="/dashboard/materias/nueva">
-          <Button variant="solid" size="sm">
-            Nueva materia
-          </Button>
-        </Link>
+        <Button href="/dashboard/materias/nueva" variant="solid" size="sm">
+          Nueva materia
+        </Button>
       </div>
 
       <DataTable<Materia>

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetCategoriasRecursosHandler } from '@/application/recursos';
 import { DataTable } from '@/components/dashboard/DataTable';
@@ -15,9 +14,7 @@ export default async function CategoriasRecursosPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Categorías de recursos</h1>
-        <Link href="/dashboard/recursos/categorias/nueva">
-          <Button>Nueva categoría</Button>
-        </Link>
+        <Button href="/dashboard/recursos/categorias/nueva">Nueva categoría</Button>
       </div>
 
       <DataTable

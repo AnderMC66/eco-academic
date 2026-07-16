@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { InternalError, InvalidSlugResponse, PUBLIC_CACHE_HEADERS, ParseJsonBody, SLUG_REGEX } from '@/lib/api-helpers';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetCurrentUser } from '@/infrastructure/auth/GetCurrentUser';
 import { CreateMateriaHandler, CreateMateriaCommand, GetMateriasHandler } from '@/application/materias';
@@ -9,10 +10,10 @@ export async function GET() {
   const result = await handler.Handle();
 
   if (result.isFailure) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    return InternalError('/api/materias', result.error);
   }
 
-  return NextResponse.json(result.value);
+  return NextResponse.json(result.value, { headers: PUBLIC_CACHE_HEADERS });
 }
 
 export async function POST(request: NextRequest) {
@@ -24,10 +25,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No tienes permisos para crear materias' }, { status: 403 });
   }
 
-  const body = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
 
   if (!body.slug || !body.nombre) {
     return NextResponse.json({ error: 'slug y nombre son obligatorios' }, { status: 400 });
+  }
+
+  if (!SLUG_REGEX.test(String(body.slug))) {
+    return InvalidSlugResponse();
   }
 
   const command: CreateMateriaCommand = {

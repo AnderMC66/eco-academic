@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonOwnProps {
   /** Visual weight de la acción. @default "solid" */
   variant?: 'solid' | 'outline' | 'ghost';
   /** @default "md" */
@@ -11,8 +12,17 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   icon?: React.ReactNode;
   /** @default "right" */
   iconPosition?: 'left' | 'right';
+  /**
+   * Si se pasa, el control se renderiza como <Link> con la misma apariencia.
+   * Evita el patrón inválido de un <button> anidado dentro de un <a>.
+   */
+  href?: string;
   children?: React.ReactNode;
 }
+
+export type ButtonProps = ButtonOwnProps &
+  Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, keyof ButtonOwnProps> &
+  Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof ButtonOwnProps | 'type'>;
 
 const SIZES: Record<NonNullable<ButtonProps['size']>, React.CSSProperties> = {
   sm: { padding: '8px 16px', fontSize: 13 },
@@ -29,12 +39,14 @@ const VARIANTS: Record<NonNullable<ButtonProps['variant']>, React.CSSProperties>
 /**
  * Control de acción de radio ajustado (2px). Solid cyan para la acción
  * principal, outline para secundaria, ghost para terciaria/enlaces.
+ * Con `href` se renderiza como enlace (Next Link) con la misma apariencia.
  */
 export function Button({
   variant = 'solid',
   size = 'md',
   icon,
   iconPosition = 'right',
+  href,
   children,
   style,
   onMouseEnter,
@@ -57,28 +69,43 @@ export function Button({
     ...SIZES[size],
   };
 
-  function handleEnter(e: React.MouseEvent<HTMLButtonElement>) {
+  function handleEnter(e: React.MouseEvent<HTMLButtonElement & HTMLAnchorElement>) {
     if (variant === 'solid') e.currentTarget.style.opacity = '0.85';
     else e.currentTarget.style.borderColor = 'var(--cyan-a45)';
     onMouseEnter?.(e);
   }
 
-  function handleLeave(e: React.MouseEvent<HTMLButtonElement>) {
+  function handleLeave(e: React.MouseEvent<HTMLButtonElement & HTMLAnchorElement>) {
     if (variant === 'solid') e.currentTarget.style.opacity = '1';
     else e.currentTarget.style.borderColor = variant === 'outline' ? 'var(--border-strong)' : 'transparent';
     onMouseLeave?.(e);
   }
 
-  return (
-    <button
-      style={{ ...base, ...VARIANTS[variant], ...style }}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-      {...props}
-    >
+  const shared = {
+    style: { ...base, ...VARIANTS[variant], ...style },
+    onMouseEnter: handleEnter,
+    onMouseLeave: handleLeave,
+  };
+
+  const content = (
+    <>
       {icon && iconPosition === 'left' ? icon : null}
       {children}
       {icon && iconPosition === 'right' ? icon : null}
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} {...shared} {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button {...shared} {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}>
+      {content}
     </button>
   );
 }

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { CreateSupabaseServerClient } from '../supabase/SupabaseServerClient';
 
 export interface CurrentUser {
@@ -9,8 +10,12 @@ export interface CurrentUser {
 /**
  * Devuelve el usuario autenticado (con su rol del profile) o null si no hay
  * sesión. Pensado para usarse en Route Handlers y Server Components.
+ *
+ * Envuelto en cache() para deduplicar dentro de un mismo render: el layout
+ * del dashboard y cada página lo llaman, y cada llamada son dos viajes a
+ * Supabase (auth + profile).
  */
-export async function GetCurrentUser(): Promise<CurrentUser | null> {
+export const GetCurrentUser = cache(async function GetCurrentUser(): Promise<CurrentUser | null> {
   const supabase = await CreateSupabaseServerClient();
 
   const {
@@ -33,4 +38,4 @@ export async function GetCurrentUser(): Promise<CurrentUser | null> {
     email: user.email ?? undefined,
     rol: profile?.rol ?? 'lector',
   };
-}
+});

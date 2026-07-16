@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ParseJsonBody } from '@/lib/api-helpers';
 import { GetCurrentUser } from '@/infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { UpdatePensamientoEventoHandler } from '@/application/pensamiento-economico/commands/UpdatePensamientoEventoCommand';
@@ -18,7 +19,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (auth.error) return auth.error;
 
   const { id } = await params;
-  const body = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
   const repo = GetServiceProvider().pensamientoEventoRepository;
   const handler = new UpdatePensamientoEventoHandler(repo);
 

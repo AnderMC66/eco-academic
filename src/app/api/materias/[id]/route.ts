@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ParseJsonBody } from '@/lib/api-helpers';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetCurrentUser } from '@/infrastructure/auth/GetCurrentUser';
 import { UpdateMateriaHandler, UpdateMateriaCommand, DeleteMateriaHandler } from '@/application/materias';
@@ -17,7 +18,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
   }
 
   const { id } = await params;
-  const body = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
 
   const command: UpdateMateriaCommand = {
     id,

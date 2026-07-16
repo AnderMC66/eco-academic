@@ -64,7 +64,12 @@ export function DatosEconomicosCharts({
         <Card>
           <MicroLabel>Crecimiento del PIB (últimos 8 trimestres)</MicroLabel>
           <div style={{ height: 280, marginTop: 16 }}>
-            <Bar data={serieToChartData(pbiTrimestral, '#00C8E8')} options={buildOptions('%')} />
+            <Bar
+              data={serieToChartData(pbiTrimestral, '#00C8E8')}
+              options={buildOptions('%')}
+              role="img"
+              aria-label="Gráfico de barras: crecimiento del PIB de los últimos 8 trimestres"
+            />
           </div>
         </Card>
       )}
@@ -73,7 +78,12 @@ export function DatosEconomicosCharts({
         <Card>
           <MicroLabel>Inflación mensual (IPC %)</MicroLabel>
           <div style={{ height: 280, marginTop: 16 }}>
-            <Bar data={serieToChartData(ipcMensual, '#F0A500')} options={buildOptions('%')} />
+            <Bar
+              data={serieToChartData(ipcMensual, '#F0A500')}
+              options={buildOptions('%')}
+              role="img"
+              aria-label="Gráfico de barras: inflación mensual medida por el IPC"
+            />
           </div>
         </Card>
       )}

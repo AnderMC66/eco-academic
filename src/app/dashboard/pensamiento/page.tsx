@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetPensamientoEventosHandler } from '@/application/pensamiento-economico';
 import { DataTable } from '@/components/dashboard/DataTable';
@@ -15,9 +14,9 @@ export default async function PensamientoAdminPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Pensamiento Económico</h1>
-        <Link href="/dashboard/pensamiento/nuevo">
-          <Button variant="solid">Nuevo evento</Button>
-        </Link>
+        <Button href="/dashboard/pensamiento/nuevo" variant="solid">
+          Nuevo evento
+        </Button>
       </div>
 
       <DataTable

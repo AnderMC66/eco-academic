@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { InternalError } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { UpdateRecursoHandler } from '../../../../application/recursos/commands/UpdateRecursoHandler';
@@ -25,7 +26,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
   const result = await handler.Handle({ ...body, id });
 
   if (result.isFailure) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    return InternalError('/api/recursos/[id]', result.error);
   }
 
   return NextResponse.json(result.value);
@@ -45,7 +46,7 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   const result = await handler.Handle({ id });
 
   if (result.isFailure) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    return InternalError('/api/recursos/[id]', result.error);
   }
 
   return new NextResponse(null, { status: 204 });

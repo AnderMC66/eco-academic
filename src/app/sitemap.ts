@@ -25,15 +25,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  const sp = GetServiceProvider();
-  const handler = new GetMateriasHandler(sp.materiaRepository);
-  const result = await handler.Handle();
-  const materiaEntries: MetadataRoute.Sitemap = (result.value ?? []).map((materia) => ({
-    url: `${SITE_URL}/materias/${materia.slug}`,
-    lastModified: materia.updatedAt,
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }));
+  // Si la base no está disponible (p.ej. un build sin credenciales de
+  // Supabase), el sitemap degrada a las rutas estáticas en vez de tumbar
+  // todo el build.
+  let materiaEntries: MetadataRoute.Sitemap = [];
+  try {
+    const sp = GetServiceProvider();
+    const handler = new GetMateriasHandler(sp.materiaRepository);
+    const result = await handler.Handle();
+    materiaEntries = (result.value ?? []).map((materia) => ({
+      url: `${SITE_URL}/materias/${materia.slug}`,
+      lastModified: materia.updatedAt,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }));
+  } catch (error) {
+    console.error('[sitemap] No se pudieron cargar las materias:', error);
+  }
 
   return [...staticEntries, ...materiaEntries];
 }

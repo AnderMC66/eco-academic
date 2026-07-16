@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { InternalError, InvalidSlugResponse, PUBLIC_CACHE_HEADERS, ParseJsonBody, SLUG_REGEX } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetEscenariosConRespuestasHandler } from '../../../../application/comparador/queries/GetEscenariosConRespuestasHandler';
@@ -14,10 +15,10 @@ export async function GET() {
   const result = await handler.Handle();
 
   if (result.isFailure) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    return InternalError('/api/comparador/escenarios', result.error);
   }
 
-  return NextResponse.json(result.value);
+  return NextResponse.json(result.value, { headers: PUBLIC_CACHE_HEADERS });
 }
 
 export async function POST(request: NextRequest) {
@@ -29,13 +30,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No tienes permisos para crear escenarios' }, { status: 403 });
   }
 
-  const body = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
 
   if (!body.slug || !body.titulo || !body.descripcion) {
     return NextResponse.json(
       { error: 'slug, titulo y descripcion son obligatorios' },
       { status: 400 },
     );
+  }
+
+  if (!SLUG_REGEX.test(String(body.slug))) {
+    return InvalidSlugResponse();
   }
 
   const command: CreateEscenarioCommand = {

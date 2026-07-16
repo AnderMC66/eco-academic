@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetCasosPeruHandler } from '@/application/casos-peru';
 import { DataTable } from '@/components/dashboard/DataTable';
@@ -15,11 +14,9 @@ export default async function CasosPeruAdminPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Casos Perú</h1>
-        <Link href="/dashboard/casos-peru/nuevo">
-          <Button variant="solid" size="sm">
-            Nuevo caso
-          </Button>
-        </Link>
+        <Button href="/dashboard/casos-peru/nuevo" variant="solid" size="sm">
+          Nuevo caso
+        </Button>
       </div>
 
       <DataTable

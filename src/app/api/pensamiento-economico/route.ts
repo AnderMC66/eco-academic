@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { InternalError, PUBLIC_CACHE_HEADERS, ParseJsonBody } from '@/lib/api-helpers';
 import { GetCurrentUser } from '@/infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetPensamientoEventosHandler } from '@/application/pensamiento-economico/queries/GetPensamientoEventosQuery';
@@ -12,10 +13,10 @@ export async function GET(request: NextRequest) {
   const result = await handler.Handle({ escuela });
 
   if (result.isFailure) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    return InternalError('/api/pensamiento-economico', result.error);
   }
 
-  return NextResponse.json(result.value);
+  return NextResponse.json(result.value, { headers: PUBLIC_CACHE_HEADERS });
 }
 
 export async function POST(request: NextRequest) {
@@ -27,7 +28,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No tienes permisos para esta acción' }, { status: 403 });
   }
 
-  const body = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
   const repo = GetServiceProvider().pensamientoEventoRepository;
   const handler = new CreatePensamientoEventoHandler(repo);
 

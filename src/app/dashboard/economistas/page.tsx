@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetEconomistasHandler } from '@/application/economistas';
 import { DataTable } from '@/components/dashboard/DataTable';
@@ -15,11 +14,9 @@ export default async function EconomistasAdminPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Economistas</h1>
-        <Link href="/dashboard/economistas/nuevo">
-          <Button variant="solid" size="sm">
-            Nuevo economista
-          </Button>
-        </Link>
+        <Button href="/dashboard/economistas/nuevo" variant="solid" size="sm">
+          Nuevo economista
+        </Button>
       </div>
 
       <DataTable

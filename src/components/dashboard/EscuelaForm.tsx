@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
+import { DeleteButton } from '@/components/dashboard/DeleteButton';
+import { requestJson } from '@/lib/api-client';
 
 export interface EscuelaFormValues {
   slug: string;
@@ -34,27 +36,14 @@ export function EscuelaForm({
     const url = escuelaId ? `/api/comparador/escuelas/${escuelaId}` : '/api/comparador/escuelas';
     const method = escuelaId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    });
+    const res = await requestJson(url, { method, body: values });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? 'No se pudo guardar');
+      setError(res.error ?? 'No se pudo guardar');
       setSaving(false);
       return;
     }
 
-    router.push('/dashboard/comparador/escuelas');
-    router.refresh();
-  }
-
-  async function handleDelete() {
-    if (!escuelaId) return;
-    if (!confirm('¿Borrar esta escuela?')) return;
-    await fetch(`/api/comparador/escuelas/${escuelaId}`, { method: 'DELETE' });
     router.push('/dashboard/comparador/escuelas');
     router.refresh();
   }
@@ -67,7 +56,7 @@ export function EscuelaForm({
           required
           value={values.slug}
           onChange={(e) => setValues({ ...values, slug: e.target.value })}
-          style={inputStyle}
+          className="form-input"
         />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -76,7 +65,7 @@ export function EscuelaForm({
           required
           value={values.nombre}
           onChange={(e) => setValues({ ...values, nombre: e.target.value })}
-          style={inputStyle}
+          className="form-input"
         />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -85,7 +74,7 @@ export function EscuelaForm({
           required
           value={values.figuras}
           onChange={(e) => setValues({ ...values, figuras: e.target.value })}
-          style={inputStyle}
+          className="form-input"
         />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -94,7 +83,7 @@ export function EscuelaForm({
           type="color"
           value={values.color}
           onChange={(e) => setValues({ ...values, color: e.target.value })}
-          style={{ ...inputStyle, padding: 4, height: 40 }}
+          className="form-input" style={{ padding: 4, height: 40 }}
         />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -103,7 +92,7 @@ export function EscuelaForm({
           type="number"
           value={values.orden}
           onChange={(e) => setValues({ ...values, orden: Number(e.target.value) })}
-          style={inputStyle}
+          className="form-input"
         />
       </label>
 
@@ -114,21 +103,14 @@ export function EscuelaForm({
           {saving ? 'Guardando…' : 'Guardar'}
         </Button>
         {escuelaId && (
-          <Button type="button" variant="ghost" onClick={handleDelete}>
-            Borrar
-          </Button>
+          <DeleteButton
+            url={`/api/comparador/escuelas/${escuelaId}`}
+            confirmMessage="¿Borrar esta escuela definitivamente?"
+            redirectTo="/dashboard/comparador/escuelas"
+            label="Borrar"
+          />
         )}
       </div>
     </form>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-body)',
-  fontSize: 13,
-  padding: '8px 10px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  border: '1px solid var(--border-hairline)',
-  borderRadius: 'var(--radius)',
-};

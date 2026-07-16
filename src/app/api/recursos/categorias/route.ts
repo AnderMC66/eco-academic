@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { InternalError, PUBLIC_CACHE_HEADERS } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetCategoriasRecursosHandler } from '../../../../application/recursos/queries/GetCategoriasRecursosHandler';
@@ -10,10 +11,10 @@ export async function GET() {
   const result = await handler.Handle();
 
   if (result.isFailure) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    return InternalError('/api/recursos/categorias', result.error);
   }
 
-  return NextResponse.json(result.value);
+  return NextResponse.json(result.value, { headers: PUBLIC_CACHE_HEADERS });
 }
 
 export async function POST(request: NextRequest) {
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
   const result = await handler.Handle(body);
 
   if (result.isFailure) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    return InternalError('/api/recursos/categorias', result.error);
   }
 
   return NextResponse.json(result.value, { status: 201 });

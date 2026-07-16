@@ -80,14 +80,7 @@ const components: Components = {
 
 export function MarkdownRenderer({ children }: MarkdownRendererProps) {
   return (
-    <div
-      style={{
-        fontFamily: 'var(--font-body)',
-        fontSize: 'var(--text-body)',
-        lineHeight: 'var(--leading-relaxed)',
-        color: 'var(--text-primary)',
-      }}
-    >
+    <div className="prose">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {children}
       </ReactMarkdown>

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui';
+import { requestJson } from '@/lib/api-client';
 
 export interface IndicadorRowDefaults {
   simbolo: string;
@@ -28,16 +29,6 @@ const EMPTY: IndicadorRowDefaults = {
   orden: 0,
 };
 
-const inputStyle: React.CSSProperties = {
-  padding: '6px 8px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  border: '1px solid var(--border-hairline)',
-  borderRadius: 'var(--radius)',
-  fontSize: 12,
-  width: '100%',
-};
-
 export function IndicadorRow({ defaults, isNew = false }: { defaults?: IndicadorRowDefaults; isNew?: boolean }) {
   const router = useRouter();
   const [form, setForm] = useState<IndicadorRowDefaults>(defaults ?? EMPTY);
@@ -52,17 +43,12 @@ export function IndicadorRow({ defaults, isNew = false }: { defaults?: Indicador
     setError(null);
     setSaving(true);
 
-    const res = await fetch('/api/indicadores', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
+    const res = await requestJson('/api/indicadores', { method: 'POST', body: form });
 
     setSaving(false);
 
     if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? 'No se pudo guardar');
+      setError(res.error ?? 'No se pudo guardar');
       return;
     }
 
@@ -77,7 +63,7 @@ export function IndicadorRow({ defaults, isNew = false }: { defaults?: Indicador
       <td style={{ padding: '8px 10px' }}>
         {isNew ? (
           <input
-            style={inputStyle}
+            className="form-input" style={{ padding: '6px 8px', fontSize: 12 }}
             value={form.simbolo}
             onChange={(e) => update('simbolo', e.target.value)}
             placeholder="PEN/USD"
@@ -87,17 +73,17 @@ export function IndicadorRow({ defaults, isNew = false }: { defaults?: Indicador
         )}
       </td>
       <td style={{ padding: '8px 10px' }}>
-        <input style={inputStyle} value={form.etiqueta} onChange={(e) => update('etiqueta', e.target.value)} />
+        <input className="form-input" style={{ padding: '6px 8px', fontSize: 12 }} value={form.etiqueta} onChange={(e) => update('etiqueta', e.target.value)} />
       </td>
       <td style={{ padding: '8px 10px' }}>
-        <input style={inputStyle} value={form.valor} onChange={(e) => update('valor', e.target.value)} />
+        <input className="form-input" style={{ padding: '6px 8px', fontSize: 12 }} value={form.valor} onChange={(e) => update('valor', e.target.value)} />
       </td>
       <td style={{ padding: '8px 10px' }}>
-        <input style={inputStyle} value={form.cambio} onChange={(e) => update('cambio', e.target.value)} />
+        <input className="form-input" style={{ padding: '6px 8px', fontSize: 12 }} value={form.cambio} onChange={(e) => update('cambio', e.target.value)} />
       </td>
       <td style={{ padding: '8px 10px' }}>
         <select
-          style={inputStyle}
+          className="form-input" style={{ padding: '6px 8px', fontSize: 12 }}
           value={form.direccion}
           onChange={(e) => update('direccion', e.target.value as IndicadorRowDefaults['direccion'])}
         >
@@ -108,7 +94,7 @@ export function IndicadorRow({ defaults, isNew = false }: { defaults?: Indicador
       </td>
       <td style={{ padding: '8px 10px' }}>
         <select
-          style={inputStyle}
+          className="form-input" style={{ padding: '6px 8px', fontSize: 12 }}
           value={form.fuente}
           onChange={(e) => update('fuente', e.target.value as IndicadorRowDefaults['fuente'])}
         >
@@ -133,7 +119,7 @@ export function IndicadorRow({ defaults, isNew = false }: { defaults?: Indicador
       <td style={{ padding: '8px 10px', width: 70 }}>
         <input
           type="number"
-          style={inputStyle}
+          className="form-input" style={{ padding: '6px 8px', fontSize: 12 }}
           value={form.orden}
           onChange={(e) => update('orden', Number(e.target.value))}
         />

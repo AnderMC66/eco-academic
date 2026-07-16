@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetRecursosHandler } from '@/application/recursos';
 import { DataTable } from '@/components/dashboard/DataTable';
@@ -26,12 +25,10 @@ export default async function RecursosAdminPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Recursos</h1>
         <div style={{ display: 'flex', gap: 12 }}>
-          <Link href="/dashboard/recursos/categorias">
-            <Button variant="outline">Categorías</Button>
-          </Link>
-          <Link href="/dashboard/recursos/nuevo">
-            <Button>Nuevo recurso</Button>
-          </Link>
+          <Button href="/dashboard/recursos/categorias" variant="outline">
+            Categorías
+          </Button>
+          <Button href="/dashboard/recursos/nuevo">Nuevo recurso</Button>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { InternalError } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetConfigByKeyHandler } from '../../../../application/config/queries/GetConfigHandler';
@@ -39,7 +40,7 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   const deleteResult = await repository.Delete(configResult.value!.id);
 
   if (deleteResult.isFailure) {
-    return NextResponse.json({ error: deleteResult.error }, { status: 500 });
+    return InternalError('/api/config/[key]', deleteResult.error);
   }
 
   return new NextResponse(null, { status: 204 });

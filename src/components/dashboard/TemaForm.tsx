@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
 import { MarkdownField } from '@/components/dashboard/MarkdownField';
+import { requestJson } from '@/lib/api-client';
 
 export interface TemaFormValues {
   slug: string;
@@ -28,17 +29,6 @@ export function TemaForm({ materiaId, temaId, defaultValues = EMPTY }: TemaFormP
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const inputStyle: React.CSSProperties = {
-    background: 'var(--surface-input)',
-    color: 'var(--text-primary)',
-    border: '1px solid var(--border-hairline)',
-    borderRadius: 'var(--radius)',
-    padding: '8px 12px',
-    fontSize: 13,
-    width: '100%',
-  };
-  const labelStyle: React.CSSProperties = { fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, display: 'block' };
-
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
@@ -58,15 +48,10 @@ export function TemaForm({ materiaId, temaId, defaultValues = EMPTY }: TemaFormP
     const url = temaId ? `/api/temas/${temaId}` : '/api/temas';
     const method = temaId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const res = await requestJson(url, { method, body: payload });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? 'No se pudo guardar el tema');
+      setError(res.error ?? 'No se pudo guardar el tema');
       setSaving(false);
       return;
     }
@@ -78,12 +63,12 @@ export function TemaForm({ materiaId, temaId, defaultValues = EMPTY }: TemaFormP
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
       <div>
-        <label style={labelStyle} htmlFor="slug">Slug</label>
-        <input id="slug" name="slug" style={inputStyle} required defaultValue={defaultValues.slug} />
+        <label className="form-label" htmlFor="slug">Slug</label>
+        <input id="slug" name="slug" className="form-input" required defaultValue={defaultValues.slug} />
       </div>
       <div>
-        <label style={labelStyle} htmlFor="titulo">Título</label>
-        <input id="titulo" name="titulo" style={inputStyle} required defaultValue={defaultValues.titulo} />
+        <label className="form-label" htmlFor="titulo">Título</label>
+        <input id="titulo" name="titulo" className="form-input" required defaultValue={defaultValues.titulo} />
       </div>
 
       <MarkdownField name="bodyMd" label="Contenido (Markdown)" defaultValue={defaultValues.bodyMd} rows={14} />
@@ -102,16 +87,16 @@ export function TemaForm({ materiaId, temaId, defaultValues = EMPTY }: TemaFormP
 
       {tieneHerramienta && (
         <div>
-          <label style={labelStyle} htmlFor="herramientaRef">
+          <label className="form-label" htmlFor="herramientaRef">
             Referencia de la herramienta (ej. &quot;calculadora-pib&quot;, &quot;quiz-macro&quot;)
           </label>
-          <input id="herramientaRef" name="herramientaRef" style={inputStyle} defaultValue={defaultValues.herramientaRef} />
+          <input id="herramientaRef" name="herramientaRef" className="form-input" defaultValue={defaultValues.herramientaRef} />
         </div>
       )}
 
       <div>
-        <label style={labelStyle} htmlFor="orden">Orden</label>
-        <input id="orden" name="orden" type="number" style={inputStyle} defaultValue={defaultValues.orden} />
+        <label className="form-label" htmlFor="orden">Orden</label>
+        <input id="orden" name="orden" type="number" className="form-input" defaultValue={defaultValues.orden} />
       </div>
 
       {error && <p style={{ color: 'var(--data-down)', fontSize: 13 }}>{error}</p>}
