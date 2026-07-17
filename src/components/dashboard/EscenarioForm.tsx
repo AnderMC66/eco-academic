@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
+import { DeleteButton } from '@/components/dashboard/DeleteButton';
+import { requestJson } from '@/lib/api-client';
 
 export interface EscenarioFormValues {
   slug: string;
@@ -33,15 +35,10 @@ export function EscenarioForm({
     const url = escenarioId ? `/api/comparador/escenarios/${escenarioId}` : '/api/comparador/escenarios';
     const method = escenarioId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    });
+    const res = await requestJson(url, { method, body: values });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? 'No se pudo guardar');
+      setError(res.error ?? 'No se pudo guardar');
       setSaving(false);
       return;
     }
@@ -55,14 +52,6 @@ export function EscenarioForm({
     }
   }
 
-  async function handleDelete() {
-    if (!escenarioId) return;
-    if (!confirm('¿Borrar este escenario? También se borrarán sus respuestas.')) return;
-    await fetch(`/api/comparador/escenarios/${escenarioId}`, { method: 'DELETE' });
-    router.push('/dashboard/comparador/escenarios');
-    router.refresh();
-  }
-
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 480 }}>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -71,7 +60,7 @@ export function EscenarioForm({
           required
           value={values.slug}
           onChange={(e) => setValues({ ...values, slug: e.target.value })}
-          style={inputStyle}
+          className="form-input"
         />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -80,7 +69,7 @@ export function EscenarioForm({
           required
           value={values.titulo}
           onChange={(e) => setValues({ ...values, titulo: e.target.value })}
-          style={inputStyle}
+          className="form-input"
         />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -90,7 +79,7 @@ export function EscenarioForm({
           rows={3}
           value={values.descripcion}
           onChange={(e) => setValues({ ...values, descripcion: e.target.value })}
-          style={{ ...inputStyle, resize: 'vertical' }}
+          className="form-input"
         />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -99,7 +88,7 @@ export function EscenarioForm({
           type="number"
           value={values.orden}
           onChange={(e) => setValues({ ...values, orden: Number(e.target.value) })}
-          style={inputStyle}
+          className="form-input"
         />
       </label>
 
@@ -110,21 +99,14 @@ export function EscenarioForm({
           {saving ? 'Guardando…' : 'Guardar'}
         </Button>
         {escenarioId && (
-          <Button type="button" variant="ghost" onClick={handleDelete}>
-            Borrar escenario
-          </Button>
+          <DeleteButton
+            url={`/api/comparador/escenarios/${escenarioId}`}
+            confirmMessage="¿Borrar este escenario? También se borrarán sus respuestas."
+            redirectTo="/dashboard/comparador/escenarios"
+            label="Borrar escenario"
+          />
         )}
       </div>
     </form>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-body)',
-  fontSize: 13,
-  padding: '8px 10px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  border: '1px solid var(--border-hairline)',
-  borderRadius: 'var(--radius)',
-};

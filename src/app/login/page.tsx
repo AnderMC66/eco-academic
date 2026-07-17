@@ -5,23 +5,6 @@ import { useRouter } from 'next/navigation';
 import { SignIn } from '@/infrastructure/auth/AuthActions';
 import { Card, Button, MicroLabel } from '@/components/ui';
 
-const inputStyle: React.CSSProperties = {
-  padding: '10px 12px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  border: '1px solid var(--border-hairline)',
-  borderRadius: 'var(--radius)',
-  fontSize: 14,
-  width: '100%',
-};
-
-const labelStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: 'var(--text-muted)',
-  display: 'block',
-  marginBottom: 6,
-};
-
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -34,16 +17,21 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
 
-    const result = await SignIn(email, password);
+    try {
+      const result = await SignIn(email, password);
 
-    if (!result.ok) {
-      setError(result.error ?? 'No se pudo iniciar sesión');
+      if (!result.ok) {
+        setError(result.error ?? 'No se pudo iniciar sesión');
+        return;
+      }
+
+      router.push('/dashboard');
+      router.refresh();
+    } catch {
+      setError('Error de red: revisa tu conexión e inténtalo de nuevo.');
+    } finally {
       setLoading(false);
-      return;
     }
-
-    router.push('/dashboard');
-    router.refresh();
   }
 
   return (
@@ -63,26 +51,40 @@ export default function LoginPage() {
         </h1>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <label style={labelStyle}>Email</label>
+            <label className="form-label" htmlFor="email">
+              Email
+            </label>
             <input
+              id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={inputStyle}
+              className="form-input"
+              style={{ padding: '10px 12px', fontSize: 14 }}
             />
           </div>
           <div>
-            <label style={labelStyle}>Contraseña</label>
+            <label className="form-label" htmlFor="password">
+              Contraseña
+            </label>
             <input
+              id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              style={inputStyle}
+              className="form-input"
+              style={{ padding: '10px 12px', fontSize: 14 }}
             />
           </div>
-          {error && <p style={{ color: 'var(--data-down)', fontSize: 13 }}>{error}</p>}
+          {error && (
+            <p role="alert" style={{ color: 'var(--data-down)', fontSize: 13 }}>
+              {error}
+            </p>
+          )}
           <Button type="submit" variant="solid" disabled={loading} style={{ width: '100%' }}>
             {loading ? 'Ingresando…' : 'Ingresar'}
           </Button>

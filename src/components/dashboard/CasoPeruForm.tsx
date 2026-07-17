@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MarkdownField } from '@/components/dashboard/MarkdownField';
+import { DeleteButton } from '@/components/dashboard/DeleteButton';
 import { Button } from '@/components/ui';
+import { requestJson } from '@/lib/api-client';
 
 export interface CasoPeruFormInitialValues {
   slug: string;
@@ -15,18 +17,6 @@ export interface CasoPeruFormInitialValues {
   pregunta: string;
   orden: number;
 }
-
-const inputStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  border: '1px solid var(--border-hairline)',
-  borderRadius: 'var(--radius)',
-  fontSize: 13,
-  width: '100%',
-};
-
-const labelStyle: React.CSSProperties = { fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 };
 
 /**
  * Form no controlado: los valores se leen vía FormData en el submit
@@ -66,11 +56,10 @@ export function CasoPeruForm({
     const url = casoId ? `/api/casos-peru/${casoId}` : '/api/casos-peru';
     const method = casoId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await requestJson(url, { method, body });
 
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setError(data.error ?? 'No se pudo guardar');
+      setError(res.error ?? 'No se pudo guardar');
       setSaving(false);
       return;
     }
@@ -79,49 +68,41 @@ export function CasoPeruForm({
     router.refresh();
   }
 
-  async function handleDelete() {
-    if (!casoId) return;
-    if (!confirm('¿Borrar este caso?')) return;
-    await fetch(`/api/casos-peru/${casoId}`, { method: 'DELETE' });
-    router.push('/dashboard/casos-peru');
-    router.refresh();
-  }
-
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         <div>
-          <label style={labelStyle}>Slug</label>
-          <input name="slug" style={inputStyle} required defaultValue={initialValues?.slug} />
+          <label className="form-label">Slug</label>
+          <input name="slug" className="form-input" required defaultValue={initialValues?.slug} />
         </div>
         <div>
-          <label style={labelStyle}>Ícono (lucide, kebab-case)</label>
-          <input name="icono" style={inputStyle} required defaultValue={initialValues?.icono} />
+          <label className="form-label">Ícono (lucide, kebab-case)</label>
+          <input name="icono" className="form-input" required defaultValue={initialValues?.icono} />
         </div>
         <div>
-          <label style={labelStyle}>Eyebrow</label>
-          <input name="eyebrow" style={inputStyle} required defaultValue={initialValues?.eyebrow} />
+          <label className="form-label">Eyebrow</label>
+          <input name="eyebrow" className="form-input" required defaultValue={initialValues?.eyebrow} />
         </div>
         <div>
-          <label style={labelStyle}>Orden</label>
-          <input name="orden" type="number" style={inputStyle} defaultValue={initialValues?.orden ?? 0} />
+          <label className="form-label">Orden</label>
+          <input name="orden" type="number" className="form-input" defaultValue={initialValues?.orden ?? 0} />
         </div>
       </div>
 
       <div>
-        <label style={labelStyle}>Título</label>
-        <input name="titulo" style={inputStyle} required defaultValue={initialValues?.titulo} />
+        <label className="form-label">Título</label>
+        <input name="titulo" className="form-input" required defaultValue={initialValues?.titulo} />
       </div>
 
       <MarkdownField name="cuerpoMd" label="Cuerpo" defaultValue={initialValues?.cuerpoMd} required rows={10} />
 
       <div>
-        <label style={labelStyle}>Concepto aplicado</label>
-        <input name="conceptoAplicado" style={inputStyle} required defaultValue={initialValues?.conceptoAplicado} />
+        <label className="form-label">Concepto aplicado</label>
+        <input name="conceptoAplicado" className="form-input" required defaultValue={initialValues?.conceptoAplicado} />
       </div>
       <div>
-        <label style={labelStyle}>Pregunta</label>
-        <input name="pregunta" style={inputStyle} required defaultValue={initialValues?.pregunta} />
+        <label className="form-label">Pregunta</label>
+        <input name="pregunta" className="form-input" required defaultValue={initialValues?.pregunta} />
       </div>
 
       {error && <p style={{ color: 'var(--data-down)' }}>{error}</p>}
@@ -131,9 +112,12 @@ export function CasoPeruForm({
           {saving ? 'Guardando…' : 'Guardar'}
         </Button>
         {casoId && (
-          <Button type="button" variant="outline" onClick={handleDelete}>
-            Borrar
-          </Button>
+          <DeleteButton
+            url={`/api/casos-peru/${casoId}`}
+            confirmMessage="¿Borrar este caso definitivamente?"
+            redirectTo="/dashboard/casos-peru"
+            label="Borrar"
+          />
         )}
       </div>
     </form>

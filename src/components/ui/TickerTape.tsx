@@ -50,6 +50,10 @@ export function TickerTape({ items = [], speed = 45, style, ...props }: TickerTa
         {tripled.map((item, i) => (
           <span
             key={i}
+            // Las copias 2.ª y 3.ª existen solo para el loop visual del
+            // marquee; ocultarlas evita que un lector de pantalla repita
+            // los mismos datos tres veces.
+            aria-hidden={i >= items.length || undefined}
             style={{
               display: 'inline-flex',
               alignItems: 'center',

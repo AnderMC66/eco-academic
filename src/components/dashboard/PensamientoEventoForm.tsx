@@ -5,6 +5,8 @@ import { useState } from 'react';
 import type { FiguraPensamiento } from '@/domain/entities/PensamientoEvento';
 import { Button, Card } from '@/components/ui';
 import { MarkdownField } from '@/components/dashboard/MarkdownField';
+import { DeleteButton } from '@/components/dashboard/DeleteButton';
+import { requestJson } from '@/lib/api-client';
 
 const ESCUELAS = [
   'preclasica',
@@ -74,28 +76,14 @@ export function PensamientoEventoForm({
     const url = eventoId ? `/api/pensamiento-economico/${eventoId}` : '/api/pensamiento-economico';
     const method = eventoId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const res = await requestJson(url, { method, body: payload });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? 'No se pudo guardar el evento');
+      setError(res.error ?? 'No se pudo guardar el evento');
       setSaving(false);
       return;
     }
 
-    router.push('/dashboard/pensamiento');
-    router.refresh();
-  }
-
-  async function handleDelete() {
-    if (!eventoId) return;
-    if (!confirm('¿Borrar este evento de la línea de tiempo?')) return;
-
-    await fetch(`/api/pensamiento-economico/${eventoId}`, { method: 'DELETE' });
     router.push('/dashboard/pensamiento');
     router.refresh();
   }
@@ -106,7 +94,7 @@ export function PensamientoEventoForm({
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
             Escuela
-            <select name="escuela" defaultValue={defaults?.escuela ?? 'clasica'} style={selectStyle}>
+            <select name="escuela" defaultValue={defaults?.escuela ?? 'clasica'} className="form-input">
               {ESCUELAS.map((escuela) => (
                 <option key={escuela} value={escuela}>
                   {escuela}
@@ -117,20 +105,20 @@ export function PensamientoEventoForm({
 
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
             Período
-            <input name="periodo" defaultValue={defaults?.periodo} required style={inputStyle} placeholder="1750 – 1780" />
+            <input name="periodo" defaultValue={defaults?.periodo} required className="form-input" placeholder="1750 – 1780" />
           </label>
         </div>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
           Título
-          <input name="titulo" defaultValue={defaults?.titulo} required style={inputStyle} />
+          <input name="titulo" defaultValue={defaults?.titulo} required className="form-input" />
         </label>
 
         <MarkdownField name="cuerpoMd" label="Cuerpo" defaultValue={defaults?.cuerpoMd} required rows={8} />
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
           Cita (opcional)
-          <input name="cita" defaultValue={defaults?.cita ?? ''} style={inputStyle} />
+          <input name="cita" defaultValue={defaults?.cita ?? ''} className="form-input" />
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -139,13 +127,13 @@ export function PensamientoEventoForm({
             name="figuras"
             defaultValue={defaults ? figurasToText(defaults.figuras) : ''}
             rows={4}
-            style={{ ...inputStyle, fontFamily: 'var(--font-mono)', resize: 'vertical' }}
+            className="form-input" style={{ fontFamily: 'var(--font-mono)' }}
           />
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)', maxWidth: 160 }}>
           Orden
-          <input name="orden" type="number" defaultValue={defaults?.orden ?? 0} style={inputStyle} />
+          <input name="orden" type="number" defaultValue={defaults?.orden ?? 0} className="form-input" />
         </label>
 
         {error && <p style={{ color: 'var(--data-down)', fontSize: 13 }}>{error}</p>}
@@ -155,23 +143,15 @@ export function PensamientoEventoForm({
             {saving ? 'Guardando…' : 'Guardar'}
           </Button>
           {eventoId && (
-            <Button type="button" variant="outline" onClick={handleDelete}>
-              Borrar
-            </Button>
+            <DeleteButton
+              url={`/api/pensamiento-economico/${eventoId}`}
+              confirmMessage="¿Borrar este evento de la línea de tiempo?"
+              redirectTo="/dashboard/pensamiento"
+              label="Borrar"
+            />
           )}
         </div>
       </form>
     </Card>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  padding: '10px 12px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  border: '1px solid var(--border-hairline)',
-  borderRadius: 'var(--radius)',
-  fontSize: 13,
-};
-
-const selectStyle: React.CSSProperties = { ...inputStyle };

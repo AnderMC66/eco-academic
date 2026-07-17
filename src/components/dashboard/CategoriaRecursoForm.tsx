@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
+import { requestJson } from '@/lib/api-client';
 
 export interface CategoriaRecursoFormProps {
   categoriaId?: string;
@@ -13,15 +14,6 @@ export interface CategoriaRecursoFormProps {
     orden: number;
   };
 }
-
-const fieldStyle: React.CSSProperties = {
-  fontSize: 13,
-  padding: 10,
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  border: '1px solid var(--border-hairline)',
-  borderRadius: 'var(--radius)',
-};
 
 export function CategoriaRecursoForm({ categoriaId, defaultValues }: CategoriaRecursoFormProps) {
   const router = useRouter();
@@ -44,17 +36,15 @@ export function CategoriaRecursoForm({ categoriaId, defaultValues }: CategoriaRe
     const url = categoriaId ? `/api/recursos/categorias/${categoriaId}` : '/api/recursos/categorias';
     const method = categoriaId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
+    const res = await requestJson(url, {
       method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(categoriaId ? { ...body, id: categoriaId } : body),
+      body: categoriaId ? { ...body, id: categoriaId } : body,
     });
 
     setSaving(false);
 
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setError(data.error ?? 'No se pudo guardar la categoría');
+      setError(res.error ?? 'No se pudo guardar la categoría');
       return;
     }
 
@@ -66,19 +56,19 @@ export function CategoriaRecursoForm({ categoriaId, defaultValues }: CategoriaRe
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 480 }}>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
         Slug
-        <input name="slug" defaultValue={defaultValues?.slug} required style={fieldStyle} />
+        <input name="slug" defaultValue={defaultValues?.slug} required className="form-input" />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
         Nombre
-        <input name="nombre" defaultValue={defaultValues?.nombre} required style={fieldStyle} />
+        <input name="nombre" defaultValue={defaultValues?.nombre} required className="form-input" />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
         Ícono (nombre lucide-react kebab-case)
-        <input name="icono" defaultValue={defaultValues?.icono} required style={fieldStyle} />
+        <input name="icono" defaultValue={defaultValues?.icono} required className="form-input" />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
         Orden
-        <input name="orden" type="number" defaultValue={defaultValues?.orden ?? 0} style={fieldStyle} />
+        <input name="orden" type="number" defaultValue={defaultValues?.orden ?? 0} className="form-input" />
       </label>
 
       {error && <p style={{ color: 'var(--data-down)', fontSize: 13 }}>{error}</p>}

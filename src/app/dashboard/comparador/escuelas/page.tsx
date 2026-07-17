@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetEscuelasHandler } from '@/application/comparador';
 import { DataTable } from '@/components/dashboard/DataTable';
@@ -15,9 +14,9 @@ export default async function EscuelasPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Escuelas (comparador)</h1>
-        <Link href="/dashboard/comparador/escuelas/nueva">
-          <Button variant="solid" size="sm">Nueva escuela</Button>
-        </Link>
+        <Button href="/dashboard/comparador/escuelas/nueva" variant="solid" size="sm">
+          Nueva escuela
+        </Button>
       </div>
       <DataTable
         rows={escuelas}

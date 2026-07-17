@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { InternalError } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { CreateConfigHandler } from '../../../application/config/commands/CreateConfigHandler';
@@ -9,7 +10,7 @@ export async function GET() {
   const result = await repository.GetAll();
 
   if (result.isFailure) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    return InternalError('/api/config', result.error);
   }
 
   return NextResponse.json(result.value);

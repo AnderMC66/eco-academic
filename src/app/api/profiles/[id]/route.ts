@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { InternalError, ParseJsonBody } from '@/lib/api-helpers';
 import { GetCurrentUser } from '@/infrastructure/auth/GetCurrentUser';
 import { CreateServerSupabaseClient } from '@/infrastructure/supabase/SupabaseClient';
 
@@ -18,7 +19,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
 
   const { id } = await params;
-  const body = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
 
   if (!ROLES.includes(body.rol)) {
     return NextResponse.json({ error: `rol debe ser uno de: ${ROLES.join(', ')}` }, { status: 400 });
@@ -33,7 +37,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return InternalError('/api/profiles/[id]', error.message);
   }
 
   return NextResponse.json(data);

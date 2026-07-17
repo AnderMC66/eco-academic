@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Card } from '@/components/ui';
 import { MarkdownField } from '@/components/dashboard/MarkdownField';
+import { requestJson } from '@/lib/api-client';
 
 export interface RespuestaFormValues {
   id?: string;
@@ -38,10 +39,9 @@ export function RespuestaForm({
     // un useState duplicado que nunca vería sus cambios.
     const formData = new FormData(e.currentTarget);
 
-    const res = await fetch('/api/comparador/respuestas', {
+    const res = await requestJson('/api/comparador/respuestas', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: {
         id: initialValues?.id,
         escenarioId,
         escuelaId,
@@ -49,12 +49,11 @@ export function RespuestaForm({
         recetaMd: formData.get('recetaMd'),
         riesgoMd: formData.get('riesgoMd'),
         frase: formData.get('frase'),
-      }),
+      },
     });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? 'No se pudo guardar');
+      setError(res.error ?? 'No se pudo guardar');
       setSaving(false);
       return;
     }
@@ -82,15 +81,7 @@ export function RespuestaForm({
             name="frase"
             required
             defaultValue={initialValues?.frase}
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: 13,
-              padding: '8px 10px',
-              background: 'var(--surface-input)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-hairline)',
-              borderRadius: 'var(--radius)',
-            }}
+            className="form-input"
           />
         </label>
         {error && <p style={{ color: '#c00', fontSize: 13 }}>{error}</p>}

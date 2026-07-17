@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MarkdownField } from '@/components/dashboard/MarkdownField';
+import { DeleteButton } from '@/components/dashboard/DeleteButton';
 import { Button } from '@/components/ui';
+import { requestJson } from '@/lib/api-client';
 import type { Escuela } from '@/domain/enums/Escuela';
 
 const ESCUELAS: Escuela[] = [
@@ -32,18 +34,6 @@ export interface EconomistaFormInitialValues {
   obras: string[];
   orden: number;
 }
-
-const inputStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  border: '1px solid var(--border-hairline)',
-  borderRadius: 'var(--radius)',
-  fontSize: 13,
-  width: '100%',
-};
-
-const labelStyle: React.CSSProperties = { fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 };
 
 /**
  * Form no controlado: cada campo lee su valor final vía FormData en el
@@ -91,11 +81,10 @@ export function EconomistaForm({
     const url = economistaId ? `/api/economistas/${economistaId}` : '/api/economistas';
     const method = economistaId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await requestJson(url, { method, body });
 
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setError(data.error ?? 'No se pudo guardar');
+      setError(res.error ?? 'No se pudo guardar');
       setSaving(false);
       return;
     }
@@ -104,45 +93,37 @@ export function EconomistaForm({
     router.refresh();
   }
 
-  async function handleDelete() {
-    if (!economistaId) return;
-    if (!confirm('¿Borrar este economista?')) return;
-    await fetch(`/api/economistas/${economistaId}`, { method: 'DELETE' });
-    router.push('/dashboard/economistas');
-    router.refresh();
-  }
-
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         <div>
-          <label style={labelStyle}>Slug</label>
-          <input name="slug" style={inputStyle} required defaultValue={initialValues?.slug} />
+          <label className="form-label">Slug</label>
+          <input name="slug" className="form-input" required defaultValue={initialValues?.slug} />
         </div>
         <div>
-          <label style={labelStyle}>Nombre</label>
-          <input name="nombre" style={inputStyle} required defaultValue={initialValues?.nombre} />
+          <label className="form-label">Nombre</label>
+          <input name="nombre" className="form-input" required defaultValue={initialValues?.nombre} />
         </div>
         <div>
-          <label style={labelStyle}>Año nacimiento</label>
-          <input name="anioNacimiento" type="number" style={inputStyle} defaultValue={initialValues?.anioNacimiento ?? ''} />
+          <label className="form-label">Año nacimiento</label>
+          <input name="anioNacimiento" type="number" className="form-input" defaultValue={initialValues?.anioNacimiento ?? ''} />
         </div>
         <div>
-          <label style={labelStyle}>Año fallecimiento</label>
+          <label className="form-label">Año fallecimiento</label>
           <input
             name="anioFallecimiento"
             type="number"
-            style={inputStyle}
+            className="form-input"
             defaultValue={initialValues?.anioFallecimiento ?? ''}
           />
         </div>
         <div>
-          <label style={labelStyle}>País</label>
-          <input name="pais" style={inputStyle} defaultValue={initialValues?.pais ?? ''} />
+          <label className="form-label">País</label>
+          <input name="pais" className="form-input" defaultValue={initialValues?.pais ?? ''} />
         </div>
         <div>
-          <label style={labelStyle}>Escuela</label>
-          <select name="escuela" style={inputStyle} defaultValue={initialValues?.escuela ?? 'clasica'}>
+          <label className="form-label">Escuela</label>
+          <select name="escuela" className="form-input" defaultValue={initialValues?.escuela ?? 'clasica'}>
             {ESCUELAS.map((escuela) => (
               <option key={escuela} value={escuela}>
                 {escuela}
@@ -151,39 +132,39 @@ export function EconomistaForm({
           </select>
         </div>
         <div>
-          <label style={labelStyle}>Foto (URL)</label>
-          <input name="fotoUrl" style={inputStyle} defaultValue={initialValues?.fotoUrl ?? ''} />
+          <label className="form-label">Foto (URL)</label>
+          <input name="fotoUrl" className="form-input" defaultValue={initialValues?.fotoUrl ?? ''} />
         </div>
         <div>
-          <label style={labelStyle}>Orden</label>
-          <input name="orden" type="number" style={inputStyle} defaultValue={initialValues?.orden ?? 0} />
+          <label className="form-label">Orden</label>
+          <input name="orden" type="number" className="form-input" defaultValue={initialValues?.orden ?? 0} />
         </div>
         <div>
-          <label style={labelStyle}>Cita</label>
-          <input name="cita" style={inputStyle} defaultValue={initialValues?.cita ?? ''} />
+          <label className="form-label">Cita</label>
+          <input name="cita" className="form-input" defaultValue={initialValues?.cita ?? ''} />
         </div>
         <div>
-          <label style={labelStyle}>Autor de la cita</label>
-          <input name="citaAutor" style={inputStyle} defaultValue={initialValues?.citaAutor ?? ''} />
+          <label className="form-label">Autor de la cita</label>
+          <input name="citaAutor" className="form-input" defaultValue={initialValues?.citaAutor ?? ''} />
         </div>
       </div>
 
       <MarkdownField name="biografiaMd" label="Biografía" defaultValue={initialValues?.biografiaMd} required rows={10} />
 
       <div>
-        <label style={labelStyle}>Aportes (uno por línea)</label>
+        <label className="form-label">Aportes (uno por línea)</label>
         <textarea
           name="aportes"
-          style={{ ...inputStyle, fontFamily: 'var(--font-mono)' }}
+          className="form-input" style={{ fontFamily: 'var(--font-mono)' }}
           rows={4}
           defaultValue={initialValues?.aportes.join('\n')}
         />
       </div>
       <div>
-        <label style={labelStyle}>Obras (una por línea)</label>
+        <label className="form-label">Obras (una por línea)</label>
         <textarea
           name="obras"
-          style={{ ...inputStyle, fontFamily: 'var(--font-mono)' }}
+          className="form-input" style={{ fontFamily: 'var(--font-mono)' }}
           rows={3}
           defaultValue={initialValues?.obras.join('\n')}
         />
@@ -196,9 +177,12 @@ export function EconomistaForm({
           {saving ? 'Guardando…' : 'Guardar'}
         </Button>
         {economistaId && (
-          <Button type="button" variant="outline" onClick={handleDelete}>
-            Borrar
-          </Button>
+          <DeleteButton
+            url={`/api/economistas/${economistaId}`}
+            confirmMessage="¿Borrar este economista definitivamente?"
+            redirectTo="/dashboard/economistas"
+            label="Borrar"
+          />
         )}
       </div>
     </form>

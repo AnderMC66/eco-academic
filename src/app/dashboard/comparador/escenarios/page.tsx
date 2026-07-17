@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetEscenariosConRespuestasHandler } from '@/application/comparador';
 import { DataTable } from '@/components/dashboard/DataTable';
@@ -20,9 +19,9 @@ export default async function EscenariosPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Escenarios (comparador)</h1>
-        <Link href="/dashboard/comparador/escenarios/nuevo">
-          <Button variant="solid" size="sm">Nuevo escenario</Button>
-        </Link>
+        <Button href="/dashboard/comparador/escenarios/nuevo" variant="solid" size="sm">
+          Nuevo escenario
+        </Button>
       </div>
       <DataTable
         rows={items}

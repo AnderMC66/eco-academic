@@ -53,3 +53,274 @@ input::placeholder {
   background: rgba(0, 200, 232, 0.18);
   border-radius: 2px;
 }
+
+/* ── Estados de carga ── */
+.loading-screen {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--cyan-a12);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Formularios (dashboard / login) ──
+   Receta única para inputs y labels; antes vivía copiada como objeto inline
+   en cada formulario. */
+.form-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--surface-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.form-input:hover {
+  border-color: var(--border-strong);
+}
+
+textarea.form-input {
+  resize: vertical;
+}
+
+/* ── Navegación pública ── */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  background: rgba(5, 14, 26, 0.94);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.site-nav-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 24px;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.site-nav-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.site-nav-link:hover {
+  color: var(--text-primary);
+}
+
+.site-nav-link[aria-current='page'] {
+  color: var(--brand);
+}
+
+.site-nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.site-nav-mobile {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 24px 20px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.site-nav-mobile .site-nav-link {
+  padding: 10px 4px;
+  font-size: 15px;
+}
+
+@media (max-width: 860px) {
+  .site-nav-links,
+  .site-nav-cta {
+    display: none;
+  }
+
+  .site-nav-toggle {
+    display: inline-flex;
+  }
+
+  .site-nav-mobile.open {
+    display: flex;
+  }
+}
+
+/* ── Sidebar del dashboard ── */
+.sidebar-link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--text-primary);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.sidebar-link:hover {
+  background: var(--cyan-a05);
+}
+
+.sidebar-link[aria-current='page'] {
+  background: var(--cyan-a08);
+  color: var(--brand);
+}
+
+/* ── Tarjetas flotantes del hero ──
+   En desktop flotan sobre el chart con offsets negativos; en pantallas
+   angostas eso las saca del viewport, así que pasan a flujo normal. */
+.hero-float {
+  position: absolute;
+}
+
+.hero-float--bl {
+  bottom: -20px;
+  left: -20px;
+}
+
+.hero-float--tr {
+  top: -16px;
+  right: -16px;
+}
+
+@media (max-width: 700px) {
+  .hero-float {
+    position: static;
+    display: inline-block;
+    margin: 12px 12px 0 0;
+  }
+}
+
+/* ── Prosa (contenido Markdown) ──
+   La reset global pone margin:0 en todo; sin esto los párrafos del contenido
+   se pegan unos a otros. Tamaño de lectura mayor que la UI (15px). */
+.prose {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: var(--leading-relaxed);
+  color: var(--text-primary);
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose table,
+.prose pre {
+  margin: 0 0 var(--space-4);
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-display);
+  line-height: var(--leading-snug);
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+.prose h1 { font-size: var(--text-2xl); }
+.prose h2 { font-size: var(--text-xl); }
+.prose h3 { font-size: var(--text-lg); }
+.prose h4 { font-size: var(--text-16); }
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li {
+  margin-bottom: var(--space-1);
+}
+
+.prose a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--surface-well);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 1px 5px;
+}
+
+.prose blockquote {
+  border-left: 2px solid var(--brand);
+  padding-left: var(--space-4);
+  color: var(--text-muted);
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--border-soft);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.prose th {
+  background: var(--surface-well);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}

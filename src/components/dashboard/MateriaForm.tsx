@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
+import { requestJson } from '@/lib/api-client';
 
 export interface MateriaFormValues {
   slug: string;
@@ -38,15 +39,10 @@ export function MateriaForm({ materiaId, defaultValues = EMPTY }: MateriaFormPro
     const url = materiaId ? `/api/materias/${materiaId}` : '/api/materias';
     const method = materiaId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    });
+    const res = await requestJson(url, { method, body: values });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? 'No se pudo guardar la materia');
+      setError(res.error ?? 'No se pudo guardar la materia');
       setSaving(false);
       return;
     }
@@ -55,32 +51,21 @@ export function MateriaForm({ materiaId, defaultValues = EMPTY }: MateriaFormPro
     router.refresh();
   }
 
-  const inputStyle: React.CSSProperties = {
-    background: 'var(--surface-input)',
-    color: 'var(--text-primary)',
-    border: '1px solid var(--border-hairline)',
-    borderRadius: 'var(--radius)',
-    padding: '8px 12px',
-    fontSize: 13,
-    width: '100%',
-  };
-  const labelStyle: React.CSSProperties = { fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, display: 'block' };
-
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 480 }}>
       <div>
-        <label style={labelStyle} htmlFor="slug">Slug</label>
-        <input id="slug" style={inputStyle} required value={values.slug} onChange={(e) => set('slug', e.target.value)} />
+        <label className="form-label" htmlFor="slug">Slug</label>
+        <input id="slug" className="form-input" required value={values.slug} onChange={(e) => set('slug', e.target.value)} />
       </div>
       <div>
-        <label style={labelStyle} htmlFor="nombre">Nombre</label>
-        <input id="nombre" style={inputStyle} required value={values.nombre} onChange={(e) => set('nombre', e.target.value)} />
+        <label className="form-label" htmlFor="nombre">Nombre</label>
+        <input id="nombre" className="form-input" required value={values.nombre} onChange={(e) => set('nombre', e.target.value)} />
       </div>
       <div>
-        <label style={labelStyle} htmlFor="descripcion">Descripción</label>
+        <label className="form-label" htmlFor="descripcion">Descripción</label>
         <textarea
           id="descripcion"
-          style={{ ...inputStyle, resize: 'vertical' }}
+          className="form-input"
           rows={3}
           required
           value={values.descripcion}
@@ -88,25 +73,25 @@ export function MateriaForm({ materiaId, defaultValues = EMPTY }: MateriaFormPro
         />
       </div>
       <div>
-        <label style={labelStyle} htmlFor="icono">Ícono (lucide-react, kebab-case)</label>
-        <input id="icono" style={inputStyle} required value={values.icono} onChange={(e) => set('icono', e.target.value)} />
+        <label className="form-label" htmlFor="icono">Ícono (lucide-react, kebab-case)</label>
+        <input id="icono" className="form-input" required value={values.icono} onChange={(e) => set('icono', e.target.value)} />
       </div>
       <div>
-        <label style={labelStyle} htmlFor="color">Color</label>
+        <label className="form-label" htmlFor="color">Color</label>
         <input
           id="color"
           type="color"
-          style={{ ...inputStyle, padding: 4, height: 40 }}
+          className="form-input" style={{ padding: 4, height: 40 }}
           value={values.color}
           onChange={(e) => set('color', e.target.value)}
         />
       </div>
       <div>
-        <label style={labelStyle} htmlFor="orden">Orden</label>
+        <label className="form-label" htmlFor="orden">Orden</label>
         <input
           id="orden"
           type="number"
-          style={inputStyle}
+          className="form-input"
           value={values.orden}
           onChange={(e) => set('orden', Number(e.target.value))}
         />

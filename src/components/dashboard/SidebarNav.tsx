@@ -1,11 +1,9 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { SignOut } from '@/infrastructure/auth/AuthActions';
 import { Button } from '@/components/ui';
-
-async function handleSignOut() {
-  'use server';
-  await SignOut();
-}
 
 const SECTIONS = [
   { href: '/dashboard', label: 'Resumen' },
@@ -19,7 +17,21 @@ const SECTIONS = [
   { href: '/dashboard/indicadores', label: 'Indicadores' },
 ];
 
+function isActive(pathname: string, href: string): boolean {
+  if (href === '/dashboard') return pathname === '/dashboard';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function SidebarNav({ isAdmin }: { isAdmin: boolean }) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleSignOut() {
+    await SignOut();
+    router.push('/login');
+    router.refresh();
+  }
+
   return (
     <aside
       style={{
@@ -49,12 +61,8 @@ export function SidebarNav({ isAdmin }: { isAdmin: boolean }) {
         <Link
           key={section.href}
           href={section.href}
-          style={{
-            padding: '8px 12px',
-            borderRadius: 'var(--radius)',
-            fontSize: 13,
-            color: 'var(--text-primary)',
-          }}
+          className="sidebar-link"
+          aria-current={isActive(pathname, section.href) ? 'page' : undefined}
         >
           {section.label}
         </Link>
@@ -63,17 +71,18 @@ export function SidebarNav({ isAdmin }: { isAdmin: boolean }) {
       {isAdmin && (
         <Link
           href="/dashboard/usuarios"
-          style={{ padding: '8px 12px', borderRadius: 'var(--radius)', fontSize: 13, color: 'var(--text-primary)' }}
+          className="sidebar-link"
+          aria-current={isActive(pathname, '/dashboard/usuarios') ? 'page' : undefined}
         >
           Usuarios
         </Link>
       )}
 
-      <form action={handleSignOut} style={{ marginTop: 'var(--space-8)' }}>
-        <Button type="submit" variant="ghost" size="sm">
+      <div style={{ marginTop: 'var(--space-8)' }}>
+        <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>
           Cerrar sesión
         </Button>
-      </form>
+      </div>
     </aside>
   );
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ParseJsonBody } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { UpdateEconomistaHandler } from '../../../../application/economistas/commands/UpdateEconomistaHandler';
@@ -19,7 +20,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
   }
 
   const { id } = await params;
-  const body = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
 
   const command: UpdateEconomistaCommand = {
     id,

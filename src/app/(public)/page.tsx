@@ -91,13 +91,13 @@ export default async function Home() {
             Conceptos fundamentales explicados de forma simple: macroeconomía, microeconomía, estadística,
             matemáticas y economía política — con datos reales del Perú.
           </p>
-          <div style={{ display: 'flex', gap: 12, marginTop: 28 }}>
-            <Link href="#materias">
-              <Button variant="solid">Explorar materias</Button>
-            </Link>
-            <Link href="/simulador-3d">
-              <Button variant="outline">Ver simulador 3D</Button>
-            </Link>
+          <div style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
+            <Button href="#materias" variant="solid">
+              Explorar materias
+            </Button>
+            <Button href="/simulador-3d" variant="outline">
+              Ver simulador 3D
+            </Button>
           </div>
         </div>
 
@@ -134,7 +134,7 @@ export default async function Home() {
                     color: 'var(--text-primary)',
                   }}
                 >
-                  +{ultimoTrimestre.pbi}%{' '}
+                  {ultimoTrimestre.pbi > 0 ? '+' : ''}{ultimoTrimestre.pbi}%{' '}
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--data-up)' }}>
                     ▲ PBI {ultimoTrimestre.q}
                   </span>
@@ -157,7 +157,14 @@ export default async function Home() {
             </div>
 
             <div style={{ height: 185, marginBottom: 12 }}>
-              <svg viewBox={`0 0 ${chart.width} ${chart.height}`} width="100%" height="100%" preserveAspectRatio="none">
+              <svg
+                viewBox={`0 0 ${chart.width} ${chart.height}`}
+                width="100%"
+                height="100%"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label={`Evolución trimestral del PBI y la inflación del Perú, de ${GDP_TRIMESTRAL[0].q} a ${ultimoTrimestre.q}`}
+              >
                 <defs>
                   <linearGradient id="pbiG" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#00C8E8" stopOpacity={0.28} />
@@ -228,7 +235,7 @@ export default async function Home() {
           </Card>
 
           {penUsd && (
-            <div style={{ position: 'absolute', bottom: -20, left: -20 }}>
+            <div className="hero-float hero-float--bl">
               <Card padding={13} style={{ paddingLeft: 18, paddingRight: 18 }}>
                 <StatBlock
                   label="PEN / USD"
@@ -242,7 +249,7 @@ export default async function Home() {
           )}
 
           {tasaRef && (
-            <div style={{ position: 'absolute', top: -16, right: -16 }}>
+            <div className="hero-float hero-float--tr">
               <Card padding={13} style={{ paddingLeft: 18, paddingRight: 18, borderColor: 'rgba(240,165,0,0.22)' }}>
                 <StatBlock label="BCRP Tasa Ref." value={tasaRef.valor} valueColor="var(--accent)" size="sm" />
               </Card>
@@ -308,9 +315,9 @@ export default async function Home() {
             ))}
           </div>
           <div style={{ marginTop: 20 }}>
-            <Link href="/economistas">
-              <Button variant="outline">Ver todos</Button>
-            </Link>
+            <Button href="/economistas" variant="outline">
+              Ver todos
+            </Button>
           </div>
         </section>
       )}
@@ -367,16 +374,12 @@ export default async function Home() {
             economía peruana.
           </p>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <Link href="/recursos">
-              <Button variant="solid" size="lg">
-                Explorar recursos
-              </Button>
-            </Link>
-            <Link href="/simulador-3d">
-              <Button variant="outline" size="lg">
-                Ver el simulador 3D
-              </Button>
-            </Link>
+            <Button href="/recursos" variant="solid" size="lg">
+              Explorar recursos
+            </Button>
+            <Button href="/simulador-3d" variant="outline" size="lg">
+              Ver el simulador 3D
+            </Button>
           </div>
         </div>
       </section>

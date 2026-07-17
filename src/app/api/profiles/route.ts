@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { InternalError } from '@/lib/api-helpers';
 import { GetCurrentUser } from '@/infrastructure/auth/GetCurrentUser';
 import { CreateServerSupabaseClient } from '@/infrastructure/supabase/SupabaseClient';
 
@@ -18,7 +19,7 @@ export async function GET() {
     .order('created_at', { ascending: true });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return InternalError('/api/profiles', error.message);
   }
 
   return NextResponse.json(data);

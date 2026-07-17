@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetMateriaByIdHandler } from '@/application/materias';
@@ -52,11 +51,9 @@ export default async function EditarMateriaPage({ params }: Params) {
       <div style={{ marginTop: 40 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)' }}>Temas</h2>
-          <Link href={`/dashboard/materias/${id}/temas/nuevo`}>
-            <Button variant="solid" size="sm">
-              Nuevo tema
-            </Button>
-          </Link>
+          <Button href={`/dashboard/materias/${id}/temas/nuevo`} variant="solid" size="sm">
+            Nuevo tema
+          </Button>
         </div>
 
         <DataTable<Tema>

@@ -1,7 +1,8 @@
 /* EconoAcadémica — Design tokens (portado de design-system/tokens/*.css) */
 
-/* ── Fonts ── */
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* ── Fonts ──
+   Cargadas y auto-hospedadas vía next/font en src/app/layout.tsx, que expone
+   --font-playfair / --font-dm-sans / --font-jetbrains en <html>. */
 
 /* ── Colors ──
    A dark "financial terminal" palette: deep navy canvas, electric cyan as the
@@ -80,9 +81,9 @@
    • Body     → DM Sans, comfortable reading
    • Mono     → JetBrains Mono, UPPERCASE micro-labels, data, code, eyebrows */
 :root {
-  --font-display: "Playfair Display", Georgia, serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--font-playfair, "Playfair Display"), Georgia, serif;
+  --font-body: var(--font-dm-sans, "DM Sans"), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains, "JetBrains Mono"), ui-monospace, monospace;
 
   --weight-regular: 400;
   --weight-medium: 500;
