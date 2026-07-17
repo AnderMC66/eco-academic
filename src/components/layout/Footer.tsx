@@ -16,6 +16,14 @@ const HERRAMIENTAS = [
   { href: '/materias/simulador-hipotesis', label: 'Hipótesis' },
 ];
 
+const CONTENIDO = [
+  { href: '/economistas', label: 'Economistas' },
+  { href: '/pensamiento-economico', label: 'Pensamiento Económico' },
+  { href: '/comparador-escuelas', label: 'Comparador de Escuelas' },
+  { href: '/economia-peruana', label: 'Economía Peruana' },
+  { href: '/recursos', label: 'Recursos' },
+];
+
 function FootColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
@@ -83,6 +91,7 @@ export function Footer() {
             </p>
           </div>
           <FootColumn title="MATERIAS" links={MATERIAS} />
+          <FootColumn title="CONTENIDO" links={CONTENIDO} />
           <FootColumn title="HERRAMIENTAS" links={HERRAMIENTAS} />
         </div>
 

@@ -4,7 +4,11 @@ import { GetConfigByKeyHandler } from '@/application/config';
 import { Card, StatBlock, MicroLabel } from '@/components/ui';
 import { DatosEconomicosCharts, type SerieTrimestral, type FilaHistorico } from '@/components/content/DatosEconomicosCharts';
 
-export const metadata = { title: 'Datos Económicos' };
+export const metadata = {
+  title: 'Datos Económicos',
+  description:
+    'Panel de indicadores económicos del Perú: PBI, inflación, tipo de cambio y tasa de referencia, con datos del BCRP.',
+};
 
 async function getConfigValue<T>(key: string): Promise<T | null> {
   const sp = GetServiceProvider();

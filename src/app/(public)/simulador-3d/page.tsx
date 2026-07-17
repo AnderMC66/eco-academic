@@ -1,7 +1,11 @@
 import { Simulador3D } from '@/components/tools/Simulador3DLazy';
 import { MicroLabel } from '@/components/ui';
 
-export const metadata = { title: 'Simulador 3D' };
+export const metadata = {
+  title: 'Simulador 3D',
+  description:
+    'Simulador 3D interactivo del flujo circular de la economía: visualiza cómo se mueve el dinero entre hogares, empresas, gobierno y sector externo.',
+};
 
 export default function Simulador3DPage() {
   return (

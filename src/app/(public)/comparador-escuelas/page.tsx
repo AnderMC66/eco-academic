@@ -3,7 +3,11 @@ import { GetEscuelasHandler, GetEscenariosConRespuestasHandler } from '@/applica
 import { ComparadorEscuelas } from '@/components/tools/ComparadorEscuelas';
 import { MicroLabel } from '@/components/ui';
 
-export const metadata = { title: 'Comparador de Escuelas' };
+export const metadata = {
+  title: 'Comparador de Escuelas',
+  description:
+    'Mismo problema económico, cuatro respuestas distintas. Compara el diagnóstico, la receta y el riesgo de cada escuela económica ante un mismo escenario.',
+};
 
 export default async function ComparadorEscuelasPage() {
   const sp = GetServiceProvider();

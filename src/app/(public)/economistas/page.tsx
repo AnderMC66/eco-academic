@@ -3,7 +3,11 @@ import { GetEconomistasHandler } from '@/application/economistas';
 import { MicroLabel } from '@/components/ui';
 import { EconomistasList } from '@/components/content/EconomistasList';
 
-export const metadata = { title: 'Economistas' };
+export const metadata = {
+  title: 'Economistas',
+  description:
+    'Conoce a los grandes economistas de la historia: sus ideas, aportes y obras, organizados por escuela de pensamiento.',
+};
 
 export default async function EconomistasPage() {
   const sp = GetServiceProvider();

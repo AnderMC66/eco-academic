@@ -4,7 +4,10 @@ import { Card, MicroLabel, Tag } from '@/components/ui';
 import { MarkdownRenderer } from '@/components/content/MarkdownRenderer';
 import { getIcon } from '@/lib/icon-map';
 
-export const metadata = { title: 'Economía Peruana' };
+export const metadata = {
+  title: 'Economía Peruana',
+  description: 'Casos aplicados de economía peruana: conceptos económicos explicados a través de la realidad del Perú.',
+};
 
 export default async function EconomiaPeruanaPage() {
   const sp = GetServiceProvider();

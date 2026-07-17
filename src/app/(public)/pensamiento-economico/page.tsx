@@ -3,7 +3,11 @@ import { GetPensamientoEventosHandler } from '@/application/pensamiento-economic
 import { MicroLabel } from '@/components/ui';
 import { TimelinePensamiento } from '@/components/content/TimelinePensamiento';
 
-export const metadata = { title: 'Pensamiento Económico' };
+export const metadata = {
+  title: 'Pensamiento Económico',
+  description:
+    '400 años de ideas económicas: línea de tiempo de las escuelas de pensamiento, desde los clásicos hasta los debates actuales.',
+};
 
 export default async function PensamientoEconomicoPage() {
   const handler = new GetPensamientoEventosHandler(GetServiceProvider().pensamientoEventoRepository);

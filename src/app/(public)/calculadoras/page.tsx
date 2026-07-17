@@ -1,7 +1,10 @@
 import { MicroLabel } from '@/components/ui';
 import { Calculadoras } from '@/components/tools/Calculadoras';
 
-export const metadata = { title: 'Calculadoras Financieras' };
+export const metadata = {
+  title: 'Calculadoras Financieras',
+  description: 'Calculadoras de matemática financiera y estadística inferencial: VAN, TIR, WACC y más, paso a paso.',
+};
 
 export default function CalculadorasPage() {
   return (

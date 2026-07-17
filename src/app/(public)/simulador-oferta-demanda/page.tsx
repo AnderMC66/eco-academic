@@ -1,7 +1,11 @@
 import { MicroLabel } from '@/components/ui';
 import { SimuladorOfertaDemanda, CalculadoraElasticidad } from '@/components/tools/SimuladorOfertaDemanda';
 
-export const metadata = { title: 'Oferta y Demanda' };
+export const metadata = {
+  title: 'Oferta y Demanda',
+  description:
+    'Simulador interactivo de oferta y demanda: ajusta pendientes y elasticidad, aplica impuestos y observa la pérdida de eficiencia en tiempo real.',
+};
 
 export default function SimuladorOfertaDemandaPage() {
   return (

@@ -16,8 +16,9 @@ export async function generateMetadata({ params }: MateriaPageParams) {
   const { slug } = await params;
   const sp = GetServiceProvider();
   const result = await new GetMateriaBySlugHandler(sp.materiaRepository).Handle({ slug });
+  if (!result.isSuccess) return { title: 'Materia' };
 
-  return { title: result.isSuccess ? result.value!.nombre : 'Materia' };
+  return { title: result.value!.nombre, description: result.value!.descripcion };
 }
 
 export default async function MateriaPage({ params }: MateriaPageParams) {

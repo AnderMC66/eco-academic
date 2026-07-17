@@ -10,6 +10,8 @@ const LINKS = [
   { href: '/', label: 'Inicio' },
   { href: '/#materias', label: 'Materias' },
   { href: '/economistas', label: 'Economistas' },
+  { href: '/pensamiento-economico', label: 'Pensamiento' },
+  { href: '/comparador-escuelas', label: 'Comparador' },
   { href: '/economia-peruana', label: 'Perú' },
   { href: '/datos-economicos', label: 'Datos' },
   { href: '/recursos', label: 'Recursos' },

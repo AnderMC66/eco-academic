@@ -1,7 +1,11 @@
 import { SimuladorHipotesis } from '@/components/tools/SimuladorHipotesisLazy';
 import { MicroLabel } from '@/components/ui';
 
-export const metadata = { title: 'Pruebas de Hipótesis' };
+export const metadata = {
+  title: 'Pruebas de Hipótesis',
+  description:
+    'Simulador de pruebas de hipótesis estadísticas: ajusta los parámetros y observa en tiempo real cómo cambian las regiones de rechazo.',
+};
 
 export default function SimuladorHipotesisPage() {
   return (

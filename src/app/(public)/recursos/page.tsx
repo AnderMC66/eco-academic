@@ -3,7 +3,10 @@ import { GetRecursosHandler } from '@/application/recursos';
 import { MicroLabel } from '@/components/ui';
 import { RecursosList } from '@/components/content/RecursosList';
 
-export const metadata = { title: 'Recursos' };
+export const metadata = {
+  title: 'Recursos',
+  description: 'Biblioteca de recursos gratuitos para aprender economía: libros, artículos, datos y herramientas recomendadas.',
+};
 
 export default async function RecursosPage() {
   const handler = new GetRecursosHandler(
