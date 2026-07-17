@@ -24,14 +24,17 @@ export class GetEscenariosConRespuestasHandler {
     }
 
     const escenarios = escenariosResult.value!;
-    const items: EscenarioConRespuestas[] = [];
+    const respuestasResults = await Promise.all(
+      escenarios.map((escenario) => this.escenarioRespuestaRepository.GetByEscenario(escenario.id)),
+    );
 
-    for (const escenario of escenarios) {
-      const respuestasResult = await this.escenarioRespuestaRepository.GetByEscenario(escenario.id);
+    const items: EscenarioConRespuestas[] = [];
+    for (let i = 0; i < escenarios.length; i++) {
+      const respuestasResult = respuestasResults[i];
       if (respuestasResult.isFailure) {
         return Result.Failure<EscenarioConRespuestas[]>(respuestasResult.error ?? 'Failed to fetch respuestas');
       }
-      items.push({ escenario, respuestas: respuestasResult.value! });
+      items.push({ escenario: escenarios[i], respuestas: respuestasResult.value! });
     }
 
     return Result.Success(items);

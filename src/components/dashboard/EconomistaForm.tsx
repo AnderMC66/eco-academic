@@ -97,20 +97,27 @@ export function EconomistaForm({
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         <div>
-          <label className="form-label">Slug</label>
-          <input name="slug" className="form-input" required defaultValue={initialValues?.slug} />
+          <label className="form-label" htmlFor="slug">Slug</label>
+          <input id="slug" name="slug" className="form-input" required defaultValue={initialValues?.slug} />
         </div>
         <div>
-          <label className="form-label">Nombre</label>
-          <input name="nombre" className="form-input" required defaultValue={initialValues?.nombre} />
+          <label className="form-label" htmlFor="nombre">Nombre</label>
+          <input id="nombre" name="nombre" className="form-input" required defaultValue={initialValues?.nombre} />
         </div>
         <div>
-          <label className="form-label">Año nacimiento</label>
-          <input name="anioNacimiento" type="number" className="form-input" defaultValue={initialValues?.anioNacimiento ?? ''} />
-        </div>
-        <div>
-          <label className="form-label">Año fallecimiento</label>
+          <label className="form-label" htmlFor="anioNacimiento">Año nacimiento</label>
           <input
+            id="anioNacimiento"
+            name="anioNacimiento"
+            type="number"
+            className="form-input"
+            defaultValue={initialValues?.anioNacimiento ?? ''}
+          />
+        </div>
+        <div>
+          <label className="form-label" htmlFor="anioFallecimiento">Año fallecimiento</label>
+          <input
+            id="anioFallecimiento"
             name="anioFallecimiento"
             type="number"
             className="form-input"
@@ -118,12 +125,12 @@ export function EconomistaForm({
           />
         </div>
         <div>
-          <label className="form-label">País</label>
-          <input name="pais" className="form-input" defaultValue={initialValues?.pais ?? ''} />
+          <label className="form-label" htmlFor="pais">País</label>
+          <input id="pais" name="pais" className="form-input" defaultValue={initialValues?.pais ?? ''} />
         </div>
         <div>
-          <label className="form-label">Escuela</label>
-          <select name="escuela" className="form-input" defaultValue={initialValues?.escuela ?? 'clasica'}>
+          <label className="form-label" htmlFor="escuela">Escuela</label>
+          <select id="escuela" name="escuela" className="form-input" defaultValue={initialValues?.escuela ?? 'clasica'}>
             {ESCUELAS.map((escuela) => (
               <option key={escuela} value={escuela}>
                 {escuela}
@@ -132,28 +139,29 @@ export function EconomistaForm({
           </select>
         </div>
         <div>
-          <label className="form-label">Foto (URL)</label>
-          <input name="fotoUrl" className="form-input" defaultValue={initialValues?.fotoUrl ?? ''} />
+          <label className="form-label" htmlFor="fotoUrl">Foto (URL)</label>
+          <input id="fotoUrl" name="fotoUrl" className="form-input" defaultValue={initialValues?.fotoUrl ?? ''} />
         </div>
         <div>
-          <label className="form-label">Orden</label>
-          <input name="orden" type="number" className="form-input" defaultValue={initialValues?.orden ?? 0} />
+          <label className="form-label" htmlFor="orden">Orden</label>
+          <input id="orden" name="orden" type="number" className="form-input" defaultValue={initialValues?.orden ?? 0} />
         </div>
         <div>
-          <label className="form-label">Cita</label>
-          <input name="cita" className="form-input" defaultValue={initialValues?.cita ?? ''} />
+          <label className="form-label" htmlFor="cita">Cita</label>
+          <input id="cita" name="cita" className="form-input" defaultValue={initialValues?.cita ?? ''} />
         </div>
         <div>
-          <label className="form-label">Autor de la cita</label>
-          <input name="citaAutor" className="form-input" defaultValue={initialValues?.citaAutor ?? ''} />
+          <label className="form-label" htmlFor="citaAutor">Autor de la cita</label>
+          <input id="citaAutor" name="citaAutor" className="form-input" defaultValue={initialValues?.citaAutor ?? ''} />
         </div>
       </div>
 
       <MarkdownField name="biografiaMd" label="Biografía" defaultValue={initialValues?.biografiaMd} required rows={10} />
 
       <div>
-        <label className="form-label">Aportes (uno por línea)</label>
+        <label className="form-label" htmlFor="aportes">Aportes (uno por línea)</label>
         <textarea
+          id="aportes"
           name="aportes"
           className="form-input" style={{ fontFamily: 'var(--font-mono)' }}
           rows={4}
@@ -161,8 +169,9 @@ export function EconomistaForm({
         />
       </div>
       <div>
-        <label className="form-label">Obras (una por línea)</label>
+        <label className="form-label" htmlFor="obras">Obras (una por línea)</label>
         <textarea
+          id="obras"
           name="obras"
           className="form-input" style={{ fontFamily: 'var(--font-mono)' }}
           rows={3}

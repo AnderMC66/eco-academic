@@ -72,37 +72,43 @@ export function CasoPeruForm({
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         <div>
-          <label className="form-label">Slug</label>
-          <input name="slug" className="form-input" required defaultValue={initialValues?.slug} />
+          <label className="form-label" htmlFor="slug">Slug</label>
+          <input id="slug" name="slug" className="form-input" required defaultValue={initialValues?.slug} />
         </div>
         <div>
-          <label className="form-label">Ícono (lucide, kebab-case)</label>
-          <input name="icono" className="form-input" required defaultValue={initialValues?.icono} />
+          <label className="form-label" htmlFor="icono">Ícono (lucide, kebab-case)</label>
+          <input id="icono" name="icono" className="form-input" required defaultValue={initialValues?.icono} />
         </div>
         <div>
-          <label className="form-label">Eyebrow</label>
-          <input name="eyebrow" className="form-input" required defaultValue={initialValues?.eyebrow} />
+          <label className="form-label" htmlFor="eyebrow">Eyebrow</label>
+          <input id="eyebrow" name="eyebrow" className="form-input" required defaultValue={initialValues?.eyebrow} />
         </div>
         <div>
-          <label className="form-label">Orden</label>
-          <input name="orden" type="number" className="form-input" defaultValue={initialValues?.orden ?? 0} />
+          <label className="form-label" htmlFor="orden">Orden</label>
+          <input id="orden" name="orden" type="number" className="form-input" defaultValue={initialValues?.orden ?? 0} />
         </div>
       </div>
 
       <div>
-        <label className="form-label">Título</label>
-        <input name="titulo" className="form-input" required defaultValue={initialValues?.titulo} />
+        <label className="form-label" htmlFor="titulo">Título</label>
+        <input id="titulo" name="titulo" className="form-input" required defaultValue={initialValues?.titulo} />
       </div>
 
       <MarkdownField name="cuerpoMd" label="Cuerpo" defaultValue={initialValues?.cuerpoMd} required rows={10} />
 
       <div>
-        <label className="form-label">Concepto aplicado</label>
-        <input name="conceptoAplicado" className="form-input" required defaultValue={initialValues?.conceptoAplicado} />
+        <label className="form-label" htmlFor="conceptoAplicado">Concepto aplicado</label>
+        <input
+          id="conceptoAplicado"
+          name="conceptoAplicado"
+          className="form-input"
+          required
+          defaultValue={initialValues?.conceptoAplicado}
+        />
       </div>
       <div>
-        <label className="form-label">Pregunta</label>
-        <input name="pregunta" className="form-input" required defaultValue={initialValues?.pregunta} />
+        <label className="form-label" htmlFor="pregunta">Pregunta</label>
+        <input id="pregunta" name="pregunta" className="form-input" required defaultValue={initialValues?.pregunta} />
       </div>
 
       {error && <p style={{ color: 'var(--data-down)' }}>{error}</p>}
