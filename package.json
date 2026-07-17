@@ -9,12 +9,15 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
     "migrate:seed": "node scripts/migrate/generate-seed.mjs",
     "migrate:verify": "node scripts/migrate/verify-seed.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.110.0",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.0.0",
     "chart.js": "^4.5.1",
     "jstat": "^1.9.6",
     "lucide-react": "^1.23.0",
@@ -26,8 +29,12 @@
     "remark-gfm": "^4.0.1",
     "three": "^0.185.1"
   },
+  "overrides": {
+    "postcss": "^8.5.10"
+  },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.4",
+    "@playwright/test": "^1.61.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -35,7 +42,6 @@
     "cheerio": "^1.2.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
-    "playwright": "^1.61.1",
     "tsx": "^4.23.0",
     "typescript": "^5"
   }
