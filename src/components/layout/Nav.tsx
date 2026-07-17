@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui';
 
 const LINKS = [
@@ -27,6 +28,7 @@ function isActive(pathname: string, href: string): boolean {
 export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [hoveredPath, setHoveredPath] = useState(pathname);
 
   return (
     <nav className="site-nav">
@@ -54,17 +56,36 @@ export function Nav() {
           </span>
         </Link>
 
-        <div className="site-nav-links">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="site-nav-link"
-              aria-current={isActive(pathname, link.href) ? 'page' : undefined}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="site-nav-links" onMouseLeave={() => setHoveredPath(pathname)}>
+          {LINKS.map((link) => {
+            const isHovered = hoveredPath === link.href;
+            const active = isActive(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="site-nav-link"
+                onMouseEnter={() => setHoveredPath(link.href)}
+                aria-current={active ? 'page' : undefined}
+                style={{ position: 'relative', padding: '6px 12px', zIndex: 1 }}
+              >
+                {isHovered && (
+                  <motion.div
+                    layoutId="nav-pill"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'var(--cyan-a08)',
+                      borderRadius: 'var(--radius)',
+                      zIndex: -1,
+                    }}
+                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                  />
+                )}
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
 
         <div className="site-nav-cta">

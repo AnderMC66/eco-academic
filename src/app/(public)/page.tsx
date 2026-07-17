@@ -3,7 +3,7 @@ import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetMateriasHandler } from '@/application/materias';
 import { GetEconomistasHandler } from '@/application/economistas';
 import { GetIndicadoresHandler } from '@/application/indicadores';
-import { Card, StatBlock, Button, MicroLabel, Tag } from '@/components/ui';
+import { Card, StatBlock, Button, MicroLabel, Tag, FadeIn } from '@/components/ui';
 import { getIcon } from '@/lib/icon-map';
 
 const HERRAMIENTAS = [
@@ -61,7 +61,6 @@ export default async function Home() {
 
   return (
     <main>
-      {/* Hero */}
       <section
         style={{
           maxWidth: 'var(--container-max)',
@@ -73,7 +72,25 @@ export default async function Home() {
           alignItems: 'center',
         }}
       >
-        <div>
+        {/* Abstract 3D Hero Background Image */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '120vh',
+            backgroundImage: 'url(/images/hero-abstract.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            opacity: 0.15,
+            zIndex: -1,
+            maskImage: 'radial-gradient(ellipse at top, black 30%, transparent 70%)',
+            WebkitMaskImage: 'radial-gradient(ellipse at top, black 30%, transparent 70%)',
+          }}
+        />
+
+        <FadeIn delay={0.1} direction="up">
           <MicroLabel>Economía para todos</MicroLabel>
           <h1
             style={{
@@ -83,6 +100,11 @@ export default async function Home() {
               letterSpacing: 'var(--tracking-hero)',
               marginTop: 12,
               maxWidth: '38ch',
+              background: 'linear-gradient(135deg, #E8EDF5 0%, #5B7A9A 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              color: 'transparent',
             }}
           >
             Economía para Principiantes
@@ -99,9 +121,9 @@ export default async function Home() {
               Ver simulador 3D
             </Button>
           </div>
-        </div>
+        </FadeIn>
 
-        <div style={{ position: 'relative', marginTop: 20, marginBottom: 24 }}>
+        <FadeIn delay={0.3} direction="left" style={{ position: 'relative', marginTop: 20, marginBottom: 24 }}>
           <Card cornerAccent padding={28}>
             <div
               style={{
@@ -189,10 +211,10 @@ export default async function Home() {
                     />
                   );
                 })}
-                <path d={chart.area('pbi')} fill="url(#pbiG)" />
-                <path d={chart.area('inf')} fill="url(#infG)" />
-                <path d={chart.line('inf')} fill="none" stroke="#F0A500" strokeWidth={1.5} strokeDasharray="5 3" />
-                <path d={chart.line('pbi')} fill="none" stroke="#00C8E8" strokeWidth={2} />
+                <path className="animate-fade-area" d={chart.area('pbi')} fill="url(#pbiG)" />
+                <path className="animate-fade-area" d={chart.area('inf')} fill="url(#infG)" />
+                <path className="animate-draw" d={chart.line('inf')} fill="none" stroke="#F0A500" strokeWidth={1.5} />
+                <path className="animate-draw" d={chart.line('pbi')} fill="none" stroke="#00C8E8" strokeWidth={2} />
                 {GDP_TRIMESTRAL.map((d, i) => (
                   <text
                     key={d.q}
@@ -234,38 +256,42 @@ export default async function Home() {
             </div>
           </Card>
 
-          {penUsd && (
-            <div className="hero-float hero-float--bl">
-              <Card padding={13} style={{ paddingLeft: 18, paddingRight: 18 }}>
-                <StatBlock
-                  label="PEN / USD"
-                  value={penUsd.valor}
-                  change={`▲ ${penUsd.cambio}`}
-                  direction={penUsd.direccion}
-                  size="sm"
-                />
-              </Card>
-            </div>
-          )}
+          <FadeIn delay={0.5}>
+            {penUsd && (
+              <div className="hero-float hero-float--bl">
+                <Card padding={13} style={{ paddingLeft: 18, paddingRight: 18 }}>
+                  <StatBlock
+                    label="PEN / USD"
+                    value={penUsd.valor}
+                    change={`▲ ${penUsd.cambio}`}
+                    direction={penUsd.direccion}
+                    size="sm"
+                  />
+                </Card>
+              </div>
+            )}
 
-          {tasaRef && (
-            <div className="hero-float hero-float--tr">
-              <Card padding={13} style={{ paddingLeft: 18, paddingRight: 18, borderColor: 'rgba(240,165,0,0.22)' }}>
-                <StatBlock label="BCRP Tasa Ref." value={tasaRef.valor} valueColor="var(--accent)" size="sm" />
-              </Card>
-            </div>
-          )}
-        </div>
+            {tasaRef && (
+              <div className="hero-float hero-float--tr">
+                <Card padding={13} style={{ paddingLeft: 18, paddingRight: 18, borderColor: 'rgba(240,165,0,0.22)' }}>
+                  <StatBlock label="BCRP Tasa Ref." value={tasaRef.valor} valueColor="var(--accent)" size="sm" />
+                </Card>
+              </div>
+            )}
+          </FadeIn>
+        </FadeIn>
       </section>
 
       {/* Indicadores */}
       {indicadores.length > 0 && (
         <section style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: '0 24px var(--space-16)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-            {indicadores.map((ind) => (
-              <Card key={ind.simbolo}>
-                <StatBlock label={ind.etiqueta} value={ind.valor} change={ind.cambio} direction={ind.direccion} />
-              </Card>
+            {indicadores.map((ind, i) => (
+              <FadeIn key={ind.simbolo} delay={0.1 * i} direction="up">
+                <Card>
+                  <StatBlock label={ind.etiqueta} value={ind.valor} change={ind.cambio} direction={ind.direccion} />
+                </Card>
+              </FadeIn>
             ))}
           </div>
         </section>
@@ -273,15 +299,25 @@ export default async function Home() {
 
       {/* Materias */}
       <section id="materias" style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px' }}>
-        <MicroLabel>Materias</MicroLabel>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8, marginBottom: 24 }}>
-          Aprende paso a paso
-        </h2>
+        <FadeIn>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
+            <div style={{ flex: 1 }}>
+              <MicroLabel>Materias</MicroLabel>
+              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8 }}>
+                Aprende paso a paso
+              </h2>
+            </div>
+            <div style={{ width: 90, height: 90, borderRadius: 16, overflow: 'hidden', border: '1px solid var(--border-hairline)', boxShadow: 'var(--shadow-float)' }}>
+              <img src="/images/materias-icon.jpg" alt="Icono abstracto de materias" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            </div>
+          </div>
+        </FadeIn>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-          {materias.map((materia) => {
+          {materias.map((materia, i) => {
             const Icon = getIcon(materia.icono);
             return (
-              <Link key={materia.slug} href={`/materias/${materia.slug}`}>
+              <FadeIn key={materia.slug} delay={0.1 * (i % 3)} direction="up">
+                <Link href={`/materias/${materia.slug}`}>
                 <Card hover cornerAccent>
                   <Icon size={24} color={materia.color} />
                   <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', marginTop: 12 }}>
@@ -290,6 +326,7 @@ export default async function Home() {
                   <p style={{ marginTop: 8, fontSize: 13, color: 'var(--text-muted)' }}>{materia.descripcion}</p>
                 </Card>
               </Link>
+            </FadeIn>
             );
           })}
         </div>
@@ -298,13 +335,23 @@ export default async function Home() {
       {/* Economistas */}
       {economistas.length > 0 && (
         <section style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px' }}>
-          <MicroLabel>Economistas</MicroLabel>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8, marginBottom: 24 }}>
-            Las grandes ideas
-          </h2>
+          <FadeIn>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
+              <div style={{ flex: 1 }}>
+                <MicroLabel>Economistas</MicroLabel>
+                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8 }}>
+                  Las grandes ideas
+                </h2>
+              </div>
+              <div style={{ width: 90, height: 90, borderRadius: 16, overflow: 'hidden', border: '1px solid var(--border-hairline)', boxShadow: 'var(--shadow-float)' }}>
+                <img src="/images/economist-bust.jpg" alt="Busto de cristal de economista" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              </div>
+            </div>
+          </FadeIn>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-            {economistas.map((economista) => (
-              <Link key={economista.slug} href={`/economistas#${economista.slug}`}>
+            {economistas.map((economista, i) => (
+              <FadeIn key={economista.slug} delay={0.1 * i} direction="up">
+                <Link href={`/economistas#${economista.slug}`}>
                 <Card hover>
                   <Tag>{economista.escuela}</Tag>
                   <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', marginTop: 12 }}>
@@ -312,32 +359,37 @@ export default async function Home() {
                   </h3>
                 </Card>
               </Link>
+            </FadeIn>
             ))}
           </div>
-          <div style={{ marginTop: 20 }}>
+          <FadeIn delay={0.3} style={{ marginTop: 20 }}>
             <Button href="/economistas" variant="outline">
               Ver todos
             </Button>
-          </div>
+          </FadeIn>
         </section>
       )}
 
       {/* Herramientas */}
       <section style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px var(--space-24)' }}>
-        <MicroLabel>Herramientas</MicroLabel>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8, marginBottom: 24 }}>
-          Aprende haciendo
-        </h2>
+        <FadeIn>
+          <MicroLabel>Herramientas</MicroLabel>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8, marginBottom: 24 }}>
+            Aprende haciendo
+          </h2>
+        </FadeIn>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-          {HERRAMIENTAS.map((tool) => {
+          {HERRAMIENTAS.map((tool, i) => {
             const Icon = getIcon(tool.icon);
             return (
-              <Link key={tool.href} href={tool.href}>
+              <FadeIn key={tool.href} delay={0.1 * i} direction="up">
+                <Link href={tool.href}>
                 <Card hover>
                   <Icon size={22} color="var(--accent)" />
                   <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginTop: 12 }}>{tool.nombre}</h3>
                 </Card>
               </Link>
+            </FadeIn>
             );
           })}
         </div>
@@ -349,10 +401,21 @@ export default async function Home() {
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(to bottom, var(--background), rgba(5,14,26,0.97), var(--background))',
+            backgroundImage: 'url(/images/cta-bg.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            opacity: 0.7,
+            mixBlendMode: 'lighten'
           }}
         />
-        <div style={{ position: 'relative', maxWidth: '48rem', margin: '0 auto', padding: '96px 24px' }}>
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(to bottom, var(--background) 0%, transparent 50%, var(--background) 100%)',
+          }}
+        />
+        <FadeIn delay={0.2} direction="up" style={{ position: 'relative', maxWidth: '48rem', margin: '0 auto', padding: '96px 24px' }}>
           <MicroLabel>Sin costo · Sin tarjeta</MicroLabel>
           <h2
             style={{
@@ -363,11 +426,20 @@ export default async function Home() {
               letterSpacing: '-0.03em',
               marginTop: 18,
               marginBottom: 18,
+              background: 'linear-gradient(135deg, #fff 0%, #94a3b8 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
             }}
           >
             Empieza a entender la economía
             <br />
-            <span style={{ color: 'var(--brand)' }}>que te rodea.</span>
+            <span style={{ 
+              background: 'linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent', 
+            }}>
+              que te rodea.
+            </span>
           </h2>
           <p style={{ fontSize: 16, color: 'var(--text-muted)', lineHeight: 1.75, maxWidth: 460, margin: '0 auto 32px' }}>
             Accede gratis a materias, simuladores y datos del BCRP. Aprende a tu ritmo, en español, con ejemplos de la
@@ -381,7 +453,7 @@ export default async function Home() {
               Ver el simulador 3D
             </Button>
           </div>
-        </div>
+        </FadeIn>
       </section>
     </main>
   );

@@ -73,6 +73,18 @@
   --muted-foreground: var(--ink-500);
   --card: var(--navy-850);
   --destructive: var(--red-500);
+
+  /* Modern Glassmorphism & Glows */
+  --glass-bg: rgba(9, 21, 37, 0.4);
+  --glass-border: rgba(0, 200, 232, 0.15);
+  --glass-blur: blur(12px);
+  --glow-cyan: 0 0 20px rgba(0, 200, 232, 0.2);
+  --glow-accent: 0 0 20px rgba(240, 165, 0, 0.2);
+
+  /* Scrollbar */
+  --scrollbar-bg: var(--background);
+  --scrollbar-thumb: rgba(0, 200, 232, 0.3);
+  --scrollbar-thumb-hover: rgba(0, 200, 232, 0.6);
 }
 
 /* ── Typography ──
@@ -150,14 +162,15 @@
   --grid-line: var(--cyan-a05);
   --grid-size: 64px;
 
-  --shadow-card: none;
-  --shadow-float: 0 8px 30px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.5);
 
   --container-max: 80rem;
   --nav-height: 64px;
 
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
   --dur-fast: 0.15s;
-  --dur-base: 0.2s;
+  --dur-base: 0.3s;
   --dur-slow: 0.6s;
 }
