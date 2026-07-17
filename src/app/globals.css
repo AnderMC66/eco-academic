@@ -324,3 +324,16 @@ textarea.form-input {
   letter-spacing: var(--tracking-label);
   color: var(--text-muted);
 }
+
+/* ── Mapa de inflación desigual ── */
+.inflacion-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .inflacion-grid {
+    grid-template-columns: 2fr 3fr;
+  }
+}

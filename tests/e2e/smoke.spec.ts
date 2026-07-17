@@ -13,6 +13,7 @@ const PUBLIC_ROUTES = [
   '/simulador-oferta-demanda',
   '/materias/simulador-hipotesis',
   '/materias/macroeconomia',
+  '/inflacion-desigual',
 ];
 
 for (const route of PUBLIC_ROUTES) {
@@ -27,9 +28,19 @@ test('home tiene título y nav con los enlaces esperados', async ({ page }) => {
   await expect(page).toHaveTitle(/Economía para Principiantes/);
 
   const nav = page.locator('.site-nav-links');
-  for (const label of ['Economistas', 'Pensamiento', 'Comparador', 'Perú', 'Datos', 'Recursos']) {
+  for (const label of ['Economistas', 'Pensamiento', 'Comparador', 'Perú', 'Inflación', 'Datos', 'Recursos']) {
     await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
   }
+});
+
+test('el link "Inflación" del nav navega al mapa de inflación desigual con datos renderizados', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.site-nav-links').getByRole('link', { name: 'Inflación', exact: true }).click();
+  await expect(page).toHaveURL(/\/inflacion-desigual$/);
+  await expect(page.locator('h1')).toContainText('Mapa de Inflación Desigual del Perú');
+  // Mapa (SVG del choropleth) y los 2 gráficos recharts deben hidratar con datos reales del BCRP.
+  await expect(page.locator('svg path[fill]').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.recharts-wrapper')).toHaveCount(2);
 });
 
 test('el link "Comparador" del nav navega a /comparador-escuelas', async ({ page }) => {

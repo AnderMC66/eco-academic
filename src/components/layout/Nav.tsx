@@ -13,6 +13,7 @@ const LINKS = [
   { href: '/pensamiento-economico', label: 'Pensamiento' },
   { href: '/comparador-escuelas', label: 'Comparador' },
   { href: '/economia-peruana', label: 'Perú' },
+  { href: '/inflacion-desigual', label: 'Inflación' },
   { href: '/datos-economicos', label: 'Datos' },
   { href: '/recursos', label: 'Recursos' },
 ];
