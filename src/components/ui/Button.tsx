@@ -71,13 +71,15 @@ export function Button({
 
   function handleEnter(e: React.MouseEvent<HTMLButtonElement & HTMLAnchorElement>) {
     if (variant === 'solid') {
-      e.currentTarget.style.opacity = '0.9';
+      e.currentTarget.style.opacity = '1';
       e.currentTarget.style.boxShadow = 'var(--glow-cyan)';
-      e.currentTarget.style.transform = 'translateY(-2px)';
+      e.currentTarget.style.transform = 'translateY(-3px)';
+      e.currentTarget.style.background = 'linear-gradient(135deg, var(--brand) 0%, #00e0ff 100%)';
     } else {
       e.currentTarget.style.borderColor = 'var(--cyan-a45)';
-      e.currentTarget.style.boxShadow = '0 0 10px rgba(0, 200, 232, 0.1)';
-      e.currentTarget.style.transform = 'translateY(-2px)';
+      e.currentTarget.style.boxShadow = '0 4px 14px rgba(0, 200, 232, 0.15)';
+      e.currentTarget.style.transform = 'translateY(-3px)';
+      e.currentTarget.style.background = 'rgba(0, 200, 232, 0.05)';
     }
     onMouseEnter?.(e);
   }
@@ -87,10 +89,12 @@ export function Button({
       e.currentTarget.style.opacity = '1';
       e.currentTarget.style.boxShadow = 'none';
       e.currentTarget.style.transform = 'translateY(0)';
+      e.currentTarget.style.background = 'var(--brand)';
     } else {
       e.currentTarget.style.borderColor = variant === 'outline' ? 'var(--border-strong)' : 'transparent';
       e.currentTarget.style.boxShadow = 'none';
       e.currentTarget.style.transform = 'translateY(0)';
+      e.currentTarget.style.background = 'transparent';
     }
     onMouseLeave?.(e);
   }

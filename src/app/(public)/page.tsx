@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetMateriasHandler } from '@/application/materias';
 import { GetEconomistasHandler } from '@/application/economistas';
 import { GetIndicadoresHandler } from '@/application/indicadores';
 import { Card, StatBlock, Button, MicroLabel, Tag, FadeIn } from '@/components/ui';
 import { getIcon } from '@/lib/icon-map';
+import styles from './page.module.css';
 
 const HERRAMIENTAS = [
   { href: '/calculadoras', nombre: 'Calculadora VAN/TIR/WACC', icon: 'calculator' },
@@ -61,124 +63,49 @@ export default async function Home() {
 
   return (
     <main>
-      <section
-        style={{
-          maxWidth: 'var(--container-max)',
-          margin: '0 auto',
-          padding: 'var(--space-20) 24px var(--space-24)',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: 48,
-          alignItems: 'center',
-        }}
-      >
+      <section className={styles.heroSection}>
         {/* Abstract 3D Hero Background Image */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '120vh',
-            backgroundImage: 'url(/images/hero-abstract.jpg)',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            opacity: 0.15,
-            zIndex: -1,
-            maskImage: 'radial-gradient(ellipse at top, black 30%, transparent 70%)',
-            WebkitMaskImage: 'radial-gradient(ellipse at top, black 30%, transparent 70%)',
-          }}
-        />
+        <div className={styles.heroBg} />
 
         <FadeIn delay={0.1} direction="up">
           <MicroLabel>Economía para todos</MicroLabel>
-          <h1
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'var(--text-hero)',
-              lineHeight: 'var(--leading-tight)',
-              letterSpacing: 'var(--tracking-hero)',
-              marginTop: 12,
-              maxWidth: '38ch',
-              background: 'linear-gradient(135deg, #E8EDF5 0%, #5B7A9A 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-              color: 'transparent',
-            }}
-          >
+          <h1 className={styles.heroTitle}>
             Economía para Principiantes
           </h1>
-          <p style={{ marginTop: 20, maxWidth: '52ch', color: 'var(--text-muted)', fontSize: 'var(--text-16)' }}>
+          <p className={styles.heroDescription}>
             Conceptos fundamentales explicados de forma simple: macroeconomía, microeconomía, estadística,
             matemáticas y economía política — con datos reales del Perú.
           </p>
-          <div style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
-            <Button href="#materias" variant="solid">
+          <div className={styles.heroActions}>
+            <Button href="#materias" variant="solid" size="lg">
               Explorar materias
             </Button>
-            <Button href="/simulador-3d" variant="outline">
+            <Button href="/simulador-3d" variant="outline" size="lg">
               Ver simulador 3D
             </Button>
           </div>
         </FadeIn>
 
-        <FadeIn delay={0.3} direction="left" style={{ position: 'relative', marginTop: 20, marginBottom: 24 }}>
-          <Card cornerAccent padding={28}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                marginBottom: 20,
-                gap: 12,
-              }}
-            >
+        <FadeIn delay={0.3} direction="left" className={styles.chartContainer}>
+          <Card cornerAccent padding={28} className={styles.chartCard} hover>
+            <div className={styles.chartHeader}>
               <div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 10,
-                    color: 'var(--text-muted)',
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    marginBottom: 4,
-                  }}
-                >
+                <div className={styles.chartTitle}>
                   Perú · PBI &amp; Inflación trimestral
                 </div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: 28,
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    color: 'var(--text-primary)',
-                  }}
-                >
+                <div className={styles.chartValue}>
                   {ultimoTrimestre.pbi > 0 ? '+' : ''}{ultimoTrimestre.pbi}%{' '}
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--data-up)' }}>
+                  <span className={styles.chartTrend}>
                     ▲ PBI {ultimoTrimestre.q}
                   </span>
                 </div>
               </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 10,
-                  color: 'var(--data-up)',
-                  background: 'rgba(0,196,122,0.08)',
-                  border: '1px solid rgba(0,196,122,0.2)',
-                  padding: '4px 8px',
-                  borderRadius: 'var(--radius)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
+              <div className={styles.badge}>
                 BCRP DATA
               </div>
             </div>
 
-            <div style={{ height: 185, marginBottom: 12 }}>
+            <div className={styles.chartSvgWrapper}>
               <svg
                 viewBox={`0 0 ${chart.width} ${chart.height}`}
                 width="100%"
@@ -231,23 +158,14 @@ export default async function Home() {
               </svg>
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 20,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10,
-                color: 'var(--text-muted)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className={styles.chartLegend}>
+              <div className={styles.legendItem}>
                 <svg width="20" height="8">
                   <line x1="0" y1="4" x2="20" y2="4" stroke="#00C8E8" strokeWidth={1.5} />
                 </svg>
                 PBI (%)
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div className={styles.legendItem}>
                 <svg width="20" height="8">
                   <line x1="0" y1="4" x2="20" y2="4" stroke="#F0A500" strokeWidth={1.5} strokeDasharray="5 3" />
                 </svg>
@@ -284,11 +202,11 @@ export default async function Home() {
 
       {/* Indicadores */}
       {indicadores.length > 0 && (
-        <section style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: '0 24px var(--space-16)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+        <section className={styles.section} style={{ paddingTop: 0 }}>
+          <div className={styles.grid} style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
             {indicadores.map((ind, i) => (
               <FadeIn key={ind.simbolo} delay={0.1 * i} direction="up">
-                <Card>
+                <Card hover>
                   <StatBlock label={ind.etiqueta} value={ind.valor} change={ind.cambio} direction={ind.direccion} />
                 </Card>
               </FadeIn>
@@ -298,32 +216,32 @@ export default async function Home() {
       )}
 
       {/* Materias */}
-      <section id="materias" style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px' }}>
+      <section id="materias" className={styles.section}>
         <FadeIn>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
+          <div className={styles.sectionHeader}>
             <div style={{ flex: 1 }}>
               <MicroLabel>Materias</MicroLabel>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8 }}>
+              <h2 className={styles.sectionTitle}>
                 Aprende paso a paso
               </h2>
             </div>
-            <div style={{ width: 90, height: 90, borderRadius: 16, overflow: 'hidden', border: '1px solid var(--border-hairline)', boxShadow: 'var(--shadow-float)' }}>
-              <img src="/images/materias-icon.jpg" alt="Icono abstracto de materias" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <div className={styles.sectionIcon}>
+              <Image src="/images/materias-icon.jpg" alt="Icono abstracto de materias" width={90} height={90} />
             </div>
           </div>
         </FadeIn>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+        <div className={styles.grid}>
           {materias.map((materia, i) => {
             const Icon = getIcon(materia.icono);
             return (
-              <FadeIn key={materia.slug} delay={0.1 * (i % 3)} direction="up">
-                <Link href={`/materias/${materia.slug}`}>
-                <Card hover cornerAccent>
-                  <Icon size={24} color={materia.color} />
-                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', marginTop: 12 }}>
+              <FadeIn key={materia.slug} delay={0.1 * (i % 3)} direction="up" style={{ height: '100%' }}>
+                <Link href={`/materias/${materia.slug}`} style={{ display: 'block', height: '100%' }}>
+                <Card hover cornerAccent style={{ height: '100%' }}>
+                  <Icon size={28} color={materia.color} />
+                  <h3 className={styles.cardTitle}>
                     {materia.nombre}
                   </h3>
-                  <p style={{ marginTop: 8, fontSize: 13, color: 'var(--text-muted)' }}>{materia.descripcion}</p>
+                  <p className={styles.cardDesc}>{materia.descripcion}</p>
                 </Card>
               </Link>
             </FadeIn>
@@ -334,27 +252,27 @@ export default async function Home() {
 
       {/* Economistas */}
       {economistas.length > 0 && (
-        <section style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px' }}>
+        <section className={styles.section}>
           <FadeIn>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
+            <div className={styles.sectionHeader}>
               <div style={{ flex: 1 }}>
                 <MicroLabel>Economistas</MicroLabel>
-                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8 }}>
+                <h2 className={styles.sectionTitle}>
                   Las grandes ideas
                 </h2>
               </div>
-              <div style={{ width: 90, height: 90, borderRadius: 16, overflow: 'hidden', border: '1px solid var(--border-hairline)', boxShadow: 'var(--shadow-float)' }}>
-                <img src="/images/economist-bust.jpg" alt="Busto de cristal de economista" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <div className={styles.sectionIcon}>
+                <Image src="/images/economist-bust.jpg" alt="Busto de cristal de economista" width={90} height={90} />
               </div>
             </div>
           </FadeIn>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+          <div className={styles.grid}>
             {economistas.map((economista, i) => (
-              <FadeIn key={economista.slug} delay={0.1 * i} direction="up">
-                <Link href={`/economistas#${economista.slug}`}>
-                <Card hover>
+              <FadeIn key={economista.slug} delay={0.1 * i} direction="up" style={{ height: '100%' }}>
+                <Link href={`/economistas#${economista.slug}`} style={{ display: 'block', height: '100%' }}>
+                <Card hover style={{ height: '100%' }}>
                   <Tag>{economista.escuela}</Tag>
-                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', marginTop: 12 }}>
+                  <h3 className={styles.cardTitle}>
                     {economista.nombre}
                   </h3>
                 </Card>
@@ -362,7 +280,7 @@ export default async function Home() {
             </FadeIn>
             ))}
           </div>
-          <FadeIn delay={0.3} style={{ marginTop: 20 }}>
+          <FadeIn delay={0.3} style={{ marginTop: 32 }}>
             <Button href="/economistas" variant="outline">
               Ver todos
             </Button>
@@ -371,22 +289,22 @@ export default async function Home() {
       )}
 
       {/* Herramientas */}
-      <section style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px var(--space-24)' }}>
+      <section className={styles.section} style={{ paddingBottom: 'var(--space-24)' }}>
         <FadeIn>
           <MicroLabel>Herramientas</MicroLabel>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-display)', marginTop: 8, marginBottom: 24 }}>
+          <h2 className={styles.sectionTitle} style={{ marginBottom: 32 }}>
             Aprende haciendo
           </h2>
         </FadeIn>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+        <div className={styles.grid} style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
           {HERRAMIENTAS.map((tool, i) => {
             const Icon = getIcon(tool.icon);
             return (
-              <FadeIn key={tool.href} delay={0.1 * i} direction="up">
-                <Link href={tool.href}>
-                <Card hover>
-                  <Icon size={22} color="var(--accent)" />
-                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, marginTop: 12 }}>{tool.nombre}</h3>
+              <FadeIn key={tool.href} delay={0.1 * i} direction="up" style={{ height: '100%' }}>
+                <Link href={tool.href} style={{ display: 'block', height: '100%' }}>
+                <Card hover style={{ height: '100%' }}>
+                  <Icon size={26} color="var(--accent)" />
+                  <h3 className={styles.cardTitle} style={{ fontSize: 18 }}>{tool.nombre}</h3>
                 </Card>
               </Link>
             </FadeIn>
@@ -396,56 +314,23 @@ export default async function Home() {
       </section>
 
       {/* CTA */}
-      <section style={{ position: 'relative', overflow: 'hidden', textAlign: 'center' }}>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: 'url(/images/cta-bg.jpg)',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            opacity: 0.7,
-            mixBlendMode: 'lighten'
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(to bottom, var(--background) 0%, transparent 50%, var(--background) 100%)',
-          }}
-        />
-        <FadeIn delay={0.2} direction="up" style={{ position: 'relative', maxWidth: '48rem', margin: '0 auto', padding: '96px 24px' }}>
+      <section className={styles.ctaSection}>
+        <div className={styles.ctaBg} />
+        <div className={styles.ctaGradient} />
+        <FadeIn delay={0.2} direction="up" className={styles.ctaContent}>
           <MicroLabel>Sin costo · Sin tarjeta</MicroLabel>
-          <h2
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 800,
-              fontSize: 'clamp(2.2rem, 4.5vw, 3.2rem)',
-              lineHeight: 1.05,
-              letterSpacing: '-0.03em',
-              marginTop: 18,
-              marginBottom: 18,
-              background: 'linear-gradient(135deg, #fff 0%, #94a3b8 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
+          <h2 className={styles.ctaTitle}>
             Empieza a entender la economía
             <br />
-            <span style={{ 
-              background: 'linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent', 
-            }}>
+            <span className={styles.ctaHighlight}>
               que te rodea.
             </span>
           </h2>
-          <p style={{ fontSize: 16, color: 'var(--text-muted)', lineHeight: 1.75, maxWidth: 460, margin: '0 auto 32px' }}>
+          <p className={styles.ctaDesc}>
             Accede gratis a materias, simuladores y datos del BCRP. Aprende a tu ritmo, en español, con ejemplos de la
             economía peruana.
           </p>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div className={styles.ctaActions}>
             <Button href="/recursos" variant="solid" size="lg">
               Explorar recursos
             </Button>

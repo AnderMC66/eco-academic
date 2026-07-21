@@ -18,8 +18,9 @@ export function NetworkBackground() {
     renderer.setPixelRatio(window.devicePixelRatio);
     mountRef.current.appendChild(renderer.domElement);
 
-    // Parámetros de la red económica
-    const particleCount = 200;
+    // Parámetros de la red económica (Optimizados para móvil/desktop)
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const particleCount = isMobile ? 80 : 200;
     const maxDistance = 40;
     const particles = new THREE.BufferGeometry();
     const particlePositions = new Float32Array(particleCount * 3);

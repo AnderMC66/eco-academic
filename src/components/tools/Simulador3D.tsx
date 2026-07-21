@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Card, MicroLabel } from '@/components/ui';
+import { Card, MicroLabel, Tag } from '@/components/ui';
 
 type FlowId = 'consumo' | 'salarios' | 'impuestos' | 'gasto' | 'export' | 'import' | 'transfer';
 
@@ -16,7 +16,9 @@ interface FlowDef {
 }
 
 interface NodeDatum {
+  id: string;
   name: string;
+  icon: string;
   color: number;
   pos: [number, number, number];
   info: string;
@@ -24,58 +26,77 @@ interface NodeDatum {
 
 const NODE_DATA: NodeDatum[] = [
   {
-    name: 'Hogares',
+    id: 'hogares',
+    name: 'Hogares (Familias)',
+    icon: '🏠',
     color: 0x3b82f6,
-    pos: [0, 0, 4],
-    info: 'Los hogares consumen bienes, pagan impuestos y reciben salarios y transferencias. Su ahorro = ingresos - gastos - impuestos.',
+    pos: [0, 0, 4.5],
+    info: 'Las familias reciben ingresos por su trabajo y los gastan en consumir bienes. Lo que no gastan ni pagan en impuestos, lo ahorran.',
   },
   {
+    id: 'empresas',
     name: 'Empresas',
+    icon: '🏭',
     color: 0x10b981,
-    pos: [4, 0, 0],
-    info: 'Las empresas producen bienes y servicios, pagan salarios, exportan e importan. El PIB se mide por su producción.',
+    pos: [4.5, 0, 0],
+    info: 'Las empresas producen todo lo que compramos. Contratan trabajadores (pagando salarios) e invierten para crecer.',
   },
   {
-    name: 'Gobierno',
+    id: 'gobierno',
+    name: 'Estado / Gobierno',
+    icon: '🏛️',
     color: 0xef4444,
-    pos: [0, 0, -4],
-    info: 'El gobierno recauda impuestos, gasta en servicios públicos y hace transferencias. Su balance = impuestos - gasto - transferencias.',
+    pos: [0, 0, -4.5],
+    info: 'El gobierno recauda impuestos de todos para pagar colegios, hospitales, obras públicas y entregar ayudas (transferencias).',
   },
   {
-    name: 'Sector Externo',
+    id: 'exterior',
+    name: 'Sector Externo (Mundo)',
+    icon: '🌍',
     color: 0x8b5cf6,
-    pos: [-4, 0, 0],
-    info: 'El comercio internacional. Exportaciones (dinero que entra) e importaciones (dinero que sale). Balance = X - M.',
+    pos: [-4.5, 0, 0],
+    info: 'El resto de países con los que comerciamos. Les vendemos nuestros productos (Exportaciones) y les compramos (Importaciones).',
   },
 ];
 
 const FLOW_DEFS: FlowDef[] = [
-  { from: 0, to: 1, color: 0x3b82f6, id: 'consumo', label: 'Consumo' },
-  { from: 1, to: 0, color: 0x10b981, id: 'salarios', label: 'Salarios' },
-  { from: 0, to: 2, color: 0xef4444, id: 'impuestos', label: 'Impuestos' },
-  { from: 2, to: 1, color: 0xf59e0b, id: 'gasto', label: 'Gasto Público' },
-  { from: 3, to: 1, color: 0x8b5cf6, id: 'export', label: 'Exportaciones' },
-  { from: 1, to: 3, color: 0xec4899, id: 'import', label: 'Importaciones' },
-  { from: 2, to: 0, color: 0x818cf8, id: 'transfer', label: 'Transferencias' },
+  { from: 0, to: 1, color: 0x3b82f6, id: 'consumo', label: 'Consumo Familiar' },
+  { from: 1, to: 0, color: 0x10b981, id: 'salarios', label: 'Salarios y Rentas' },
+  { from: 0, to: 2, color: 0xef4444, id: 'impuestos', label: 'Pago de Impuestos' },
+  { from: 2, to: 1, color: 0xf59e0b, id: 'gasto', label: 'Gasto Público (Obras, compras)' },
+  { from: 3, to: 1, color: 0x8b5cf6, id: 'export', label: 'Exportaciones (Ingresa dinero)' },
+  { from: 1, to: 3, color: 0xec4899, id: 'import', label: 'Importaciones (Sale dinero)' },
+  { from: 2, to: 0, color: 0x818cf8, id: 'transfer', label: 'Bonos y Ayudas Sociales' },
 ];
 
 type Flujos = Record<FlowId, number>;
 
-const SCENARIOS: Record<string, Flujos> = {
-  normal: { consumo: 65, salarios: 55, impuestos: 18, gasto: 15, export: 20, import: 22, transfer: 8 },
-  recesion: { consumo: 35, salarios: 30, impuestos: 12, gasto: 20, export: 15, import: 18, transfer: 12 },
-  boom: { consumo: 85, salarios: 75, impuestos: 25, gasto: 22, export: 30, import: 28, transfer: 10 },
-  crisis: { consumo: 50, salarios: 40, impuestos: 10, gasto: 30, export: 18, import: 25, transfer: 15 },
+const SCENARIOS: Record<string, { flujos: Flujos; descripcion: string; titulo: string }> = {
+  normal: { 
+    titulo: 'Economía Estable',
+    descripcion: 'Una situación equilibrada. Hay consumo constante, el gobierno gasta de forma moderada y el comercio exterior está balanceado. Ideal para el crecimiento sostenido.',
+    flujos: { consumo: 65, salarios: 55, impuestos: 18, gasto: 15, export: 20, import: 22, transfer: 8 } 
+  },
+  recesion: { 
+    titulo: 'Recesión / Crisis',
+    descripcion: 'Las familias tienen miedo y consumen poco (baja la demanda). Las empresas, al no vender, bajan los salarios. El gobierno intenta compensar dando más ayudas (bonos).',
+    flujos: { consumo: 35, salarios: 30, impuestos: 12, gasto: 20, export: 15, import: 18, transfer: 12 } 
+  },
+  boom: { 
+    titulo: 'Boom Económico (Sobrecalentamiento)',
+    descripcion: 'Todos tienen dinero y gastan mucho. Las empresas producen a tope y suben salarios. Sin embargo, puede generar inflación (subida de precios) si no se controla.',
+    flujos: { consumo: 85, salarios: 75, impuestos: 25, gasto: 22, export: 30, import: 28, transfer: 10 } 
+  },
 };
 
 const FLOW_LABELS: Record<FlowId, { desc: string; color: string; min: number; max: number }> = {
-  consumo: { desc: 'Gasto de familias en bienes y servicios (Hogares → Empresas)', color: '#3b82f6', min: 0, max: 100 },
-  salarios: { desc: 'Pago por trabajo y servicios (Empresas → Hogares)', color: '#10b981', min: 0, max: 100 },
-  impuestos: { desc: 'Impuesto a la renta, IGV, etc. (Hogares → Gobierno)', color: '#FF4757', min: 0, max: 50 },
-  gasto: { desc: 'Infraestructura, servicios, compras (Gobierno → Empresas)', color: '#F0A500', min: 0, max: 50 },
-  export: { desc: 'Venta de productos al exterior (Ext. → Empresas)', color: '#8b5cf6', min: 0, max: 50 },
-  import: { desc: 'Compra de productos del exterior (Empresas → Ext.)', color: '#ec4899', min: 0, max: 50 },
-  transfer: { desc: 'Bonos, subsidios, pensiones (Gobierno → Hogares)', color: '#818cf8', min: 0, max: 30 },
+  consumo: { desc: 'Dinero de familias a empresas', color: '#3b82f6', min: 0, max: 100 },
+  salarios: { desc: 'Dinero de empresas a familias', color: '#10b981', min: 0, max: 100 },
+  impuestos: { desc: 'Dinero de familias al Estado', color: '#FF4757', min: 0, max: 50 },
+  gasto: { desc: 'Dinero del Estado a empresas', color: '#F0A500', min: 0, max: 50 },
+  export: { desc: 'Dinero del Mundo a empresas', color: '#8b5cf6', min: 0, max: 50 },
+  import: { desc: 'Dinero de empresas al Mundo', color: '#ec4899', min: 0, max: 50 },
+  transfer: { desc: 'Dinero del Estado a familias', color: '#818cf8', min: 0, max: 30 },
 };
 
 interface ParticleSystem {
@@ -95,10 +116,12 @@ interface SceneNode {
 
 export function Simulador3D() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const labelsContainerRef = useRef<HTMLDivElement>(null);
   const particleSystemsRef = useRef<ParticleSystem[]>([]);
   const nodesRef = useRef<SceneNode[]>([]);
+  const labelsRef = useRef<HTMLDivElement[]>([]);
 
-  const [flujos, setFlujos] = useState<Flujos>(SCENARIOS.normal);
+  const [flujos, setFlujos] = useState<Flujos>(SCENARIOS.normal.flujos);
   const [scenario, setScenario] = useState('normal');
   const [selectedNode, setSelectedNode] = useState<NodeDatum | null>(null);
 
@@ -112,68 +135,95 @@ export function Simulador3D() {
     };
   }, [flujos]);
 
-  // Inicializa la escena Three.js una sola vez.
+  // Generar Insights en lenguaje sencillo
+  const insights = useMemo(() => {
+    const mensajes = [];
+    if (stats.balanceFiscal < 0) {
+      mensajes.push({ tipo: 'alerta', texto: 'El Gobierno está gastando más de lo que recauda (Déficit Fiscal). Tendrá que endeudarse.' });
+    } else if (stats.balanceFiscal > 5) {
+      mensajes.push({ tipo: 'ok', texto: 'El Gobierno tiene excedentes (Superávit). Puede ahorrar o invertir más.' });
+    }
+
+    if (stats.balanceComercial < 0) {
+      mensajes.push({ tipo: 'alerta', texto: 'Compramos más al mundo de lo que le vendemos (Déficit Comercial). Sale más dinero del país del que entra.' });
+    }
+
+    if (stats.ahorro < 0) {
+      mensajes.push({ tipo: 'peligro', texto: '¡Cuidado! Las familias están gastando más de lo que ganan. Se están endeudando peligrosamente.' });
+    } else if (stats.ahorro > 20) {
+      mensajes.push({ tipo: 'ok', texto: 'Las familias tienen buen nivel de ahorro para enfrentar crisis o invertir.' });
+    }
+
+    if (mensajes.length === 0) {
+      mensajes.push({ tipo: 'info', texto: 'La economía se ve balanceada. Los flujos de dinero son saludables.' });
+    }
+    return mensajes;
+  }, [stats]);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x0f172a, 1);
+    renderer.setClearColor(0x050e1a, 1); // Navy background match
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.enablePan = false;
-    controls.minDistance = 8;
-    controls.maxDistance = 25;
+    controls.minDistance = 10;
+    controls.maxDistance = 30;
     controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.5;
+    controls.autoRotateSpeed = 0.8;
+    controls.maxPolarAngle = Math.PI / 2 + 0.2; // Evitar ir muy por debajo del suelo
 
-    camera.position.set(12, 8, 12);
+    camera.position.set(12, 10, 16);
     controls.update();
 
-    scene.add(new THREE.AmbientLight(0x404060, 0.6));
-    const pointLight = new THREE.PointLight(0x4f46e5, 1.5, 50);
+    scene.add(new THREE.AmbientLight(0x404060, 0.8));
+    const pointLight = new THREE.PointLight(0x00c8e8, 1.5, 50);
     pointLight.position.set(10, 15, 10);
     scene.add(pointLight);
-    const pointLight2 = new THREE.PointLight(0xf59e0b, 1, 40);
+    const pointLight2 = new THREE.PointLight(0xf0a500, 1, 40);
     pointLight2.position.set(-10, -5, -10);
     scene.add(pointLight2);
-
-    const starsGeometry = new THREE.BufferGeometry();
-    const starsCount = 1500;
-    const starsPositions = new Float32Array(starsCount * 3);
-    for (let i = 0; i < starsCount * 3; i++) {
-      starsPositions[i] = (Math.random() - 0.5) * 100;
-    }
-    starsGeometry.setAttribute('position', new THREE.BufferAttribute(starsPositions, 3));
-    const starField = new THREE.Points(starsGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 0.08 }));
-    scene.add(starField);
 
     const nodes: SceneNode[] = [];
     const nodeMeshes: THREE.Mesh[] = [];
 
+    // Crear grilla de piso
+    const grid = new THREE.GridHelper(20, 20, 0x00c8e8, 0x00c8e8);
+    if (!Array.isArray(grid.material)) {
+        grid.material.opacity = 0.05;
+        grid.material.transparent = true;
+    }
+    grid.position.y = -1.5;
+    scene.add(grid);
+
     NODE_DATA.forEach((data) => {
-      const geometry = new THREE.SphereGeometry(0.8, 32, 32);
-      const material = new THREE.MeshPhongMaterial({
+      // Usamos geometrías más modernas (Octaedros suavizados u esferas)
+      const geometry = new THREE.SphereGeometry(1, 32, 32);
+      const material = new THREE.MeshPhysicalMaterial({
         color: data.color,
         emissive: data.color,
-        emissiveIntensity: 0.3,
-        shininess: 100,
+        emissiveIntensity: 0.4,
+        roughness: 0.2,
+        metalness: 0.8,
+        clearcoat: 1.0,
       });
       const sphere = new THREE.Mesh(geometry, material);
       sphere.position.set(...data.pos);
       scene.add(sphere);
 
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.9, 1.1, 32),
-        new THREE.MeshBasicMaterial({ color: data.color, transparent: true, opacity: 0.3, side: THREE.DoubleSide }),
+        new THREE.RingGeometry(1.2, 1.4, 32),
+        new THREE.MeshBasicMaterial({ color: data.color, transparent: true, opacity: 0.4, side: THREE.DoubleSide }),
       );
       ring.position.copy(sphere.position);
       ring.rotation.x = Math.PI / 2;
@@ -189,7 +239,7 @@ export function Simulador3D() {
     FLOW_DEFS.forEach((flow) => {
       const fromPos = new THREE.Vector3(...NODE_DATA[flow.from].pos);
       const toPos = new THREE.Vector3(...NODE_DATA[flow.to].pos);
-      const count = 80;
+      const count = 100;
       const positions = new Float32Array(count * 3);
       const offsets = new Float32Array(count);
 
@@ -198,7 +248,7 @@ export function Simulador3D() {
         const t = offsets[i];
         const p = new THREE.Vector3();
         p.lerpVectors(fromPos, toPos, t);
-        p.y += Math.sin(t * Math.PI) * 1.5;
+        p.y += Math.sin(t * Math.PI) * 2;
         positions[i * 3] = p.x;
         positions[i * 3 + 1] = p.y;
         positions[i * 3 + 2] = p.z;
@@ -209,9 +259,9 @@ export function Simulador3D() {
 
       const material = new THREE.PointsMaterial({
         color: flow.color,
-        size: 0.12,
+        size: 0.15,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.9,
         blending: THREE.AdditiveBlending,
       });
 
@@ -226,15 +276,17 @@ export function Simulador3D() {
       const fromPos = new THREE.Vector3(...NODE_DATA[flow.from].pos);
       const toPos = new THREE.Vector3(...NODE_DATA[flow.to].pos);
       const mid = fromPos.clone().lerp(toPos, 0.5);
-      mid.y += 1.5;
+      mid.y += 2;
 
       const curve = new THREE.QuadraticBezierCurve3(fromPos, mid, toPos);
       const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(50));
-      const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: flow.color, transparent: true, opacity: 0.15 }));
+      const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: flow.color, transparent: true, opacity: 0.2 }));
       scene.add(line);
     });
 
     let frameId = 0;
+    const tempV = new THREE.Vector3();
+
     function animate() {
       frameId = requestAnimationFrame(animate);
       const time = Date.now() * 0.001;
@@ -248,7 +300,7 @@ export function Simulador3D() {
           if (ps.offsets[i] > 1) ps.offsets[i] -= 1;
 
           const t = ps.offsets[i];
-          const midY = Math.max(ps.fromPos.y, ps.toPos.y) + 1.5;
+          const midY = Math.max(ps.fromPos.y, ps.toPos.y) + 2;
           const mt = 1 - t;
 
           positions[i * 3] = mt * mt * ps.fromPos.x + 2 * mt * t * ((ps.fromPos.x + ps.toPos.x) / 2) + t * t * ps.toPos.x;
@@ -261,8 +313,22 @@ export function Simulador3D() {
 
       nodes.forEach((node, i) => {
         node.ring.rotation.z = time * 0.5;
-        node.mesh.position.y = node.data.pos[1] + Math.sin(time + i) * 0.1;
+        node.mesh.position.y = node.data.pos[1] + Math.sin(time * 2 + i) * 0.15;
         node.ring.position.y = node.mesh.position.y;
+        
+        // Proyectar coordenadas 3D a 2D para las etiquetas HTML
+        if (labelsRef.current[i] && container) {
+            tempV.copy(node.mesh.position);
+            tempV.y += 1.5; // Offset arriba de la esfera
+            tempV.project(camera);
+            
+            const x = (tempV.x *  .5 + .5) * container.clientWidth;
+            const y = (tempV.y * -.5 + .5) * container.clientHeight;
+            
+            labelsRef.current[i].style.transform = `translate(-50%, -50%) translate(${x}px,${y}px)`;
+            labelsRef.current[i].style.zIndex = tempV.z > 1 ? '-1' : '10'; // Ocultar si está detrás de la cámara
+            labelsRef.current[i].style.opacity = tempV.z > 1 ? '0' : '1';
+        }
       });
 
       controls.update();
@@ -294,13 +360,15 @@ export function Simulador3D() {
       if (intersects.length > 0) {
         const clicked = nodes.find((n) => n.mesh === intersects[0].object);
         if (clicked) {
-          const mat = clicked.mesh.material as THREE.MeshPhongMaterial;
-          mat.emissiveIntensity = 1;
+          const mat = clicked.mesh.material as THREE.MeshPhysicalMaterial;
+          mat.emissiveIntensity = 1.2;
           setTimeout(() => {
-            mat.emissiveIntensity = 0.3;
+            mat.emissiveIntensity = 0.4;
           }, 500);
           setSelectedNode(clicked.data);
         }
+      } else {
+        setSelectedNode(null);
       }
     }
     renderer.domElement.addEventListener('click', handleClick);
@@ -323,21 +391,20 @@ export function Simulador3D() {
     };
   }, []);
 
-  // Sincroniza la velocidad/tamaño/opacidad de las partículas con los sliders.
   useEffect(() => {
     particleSystemsRef.current.forEach((ps) => {
       const val = flujos[ps.flow.id];
       const { min, max } = FLOW_LABELS[ps.flow.id];
       const norm = (val - min) / (max - min || 1);
-      ps.speed = 0.002 + norm * 0.012;
-      ps.mesh.material.size = 0.06 + norm * 0.15;
-      ps.mesh.material.opacity = 0.3 + norm * 0.7;
+      ps.speed = 0.003 + norm * 0.012;
+      ps.mesh.material.size = 0.08 + norm * 0.15;
+      ps.mesh.material.opacity = 0.4 + norm * 0.6;
     });
   }, [flujos]);
 
   function aplicarEscenario(nombre: string) {
     setScenario(nombre);
-    setFlujos(SCENARIOS[nombre]);
+    setFlujos(SCENARIOS[nombre].flujos);
   }
 
   function actualizarFlujo(id: FlowId, valor: number) {
@@ -345,108 +412,182 @@ export function Simulador3D() {
     setFlujos((prev) => ({ ...prev, [id]: valor }));
   }
 
+  const getInsightColor = (tipo: string) => {
+    switch (tipo) {
+      case 'alerta': return 'var(--accent)';
+      case 'peligro': return 'var(--data-down)';
+      case 'ok': return 'var(--data-up)';
+      default: return 'var(--brand)';
+    }
+  }
+
   return (
-    <div>
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 24 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24, marginTop: 16 }}>
+      
+      {/* Selector de Escenarios Didáctico */}
+      <Card padding={24} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div>
+            <MicroLabel>Contexto Económico</MicroLabel>
+            <h2 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-display)', margin: '8px 0' }}>¿Qué pasa en la economía cuando...?</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>
+                Selecciona una situación para ver cómo reacciona el dinero en el país. El <b>PIB</b> mide toda la riqueza producida.
+            </p>
+        </div>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {Object.entries(SCENARIOS).map(([key, data]) => (
+            <button
+                key={key}
+                onClick={() => aplicarEscenario(key)}
+                style={{
+                padding: '10px 18px',
+                borderRadius: 'var(--radius)',
+                border: `1px solid ${scenario === key ? 'var(--brand)' : 'var(--border-strong)'}`,
+                background: scenario === key ? 'var(--cyan-a12)' : 'var(--surface-input)',
+                color: 'var(--text-primary)',
+                fontSize: 14,
+                fontWeight: scenario === key ? 700 : 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                flex: 1,
+                minWidth: 160
+                }}
+            >
+                {data.titulo}
+            </button>
+            ))}
+        </div>
+        {scenario !== 'custom' && (
+            <div style={{ padding: 16, background: 'var(--cyan-a05)', borderRadius: 'var(--radius)', borderLeft: '3px solid var(--brand)', fontSize: 14 }}>
+                {SCENARIOS[scenario].descripcion}
+            </div>
+        )}
+      </Card>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24, alignItems: 'start' }}>
+        {/* Contenedor del Simulador 3D */}
+        <div style={{ position: 'relative' }}>
           <div
             ref={containerRef}
             style={{
               width: '100%',
-              height: '70vh',
-              minHeight: 500,
-              position: 'relative',
+              height: '65vh',
+              minHeight: 450,
               borderRadius: 'var(--radius)',
               overflow: 'hidden',
               border: '1px solid var(--border-hairline)',
+              boxShadow: 'var(--shadow-card)'
             }}
           />
-          {selectedNode && (
-            <Card style={{ marginTop: 16 }}>
-              <MicroLabel>{selectedNode.name}</MicroLabel>
-              <p style={{ marginTop: 8, color: 'var(--text-muted)', fontSize: 13 }}>{selectedNode.info}</p>
-            </Card>
-          )}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 16 }}>
-            {FLOW_DEFS.map((flow) => (
-              <div key={flow.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
-                <span
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: '50%',
-                    background: FLOW_LABELS[flow.id].color,
-                    display: 'inline-block',
-                  }}
-                />
-                {flow.label}
-              </div>
-            ))}
+          {/* Capa HTML sobre el Canvas para los Labels 3D */}
+          <div ref={labelsContainerRef} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'hidden' }}>
+             {NODE_DATA.map((node, i) => (
+                 <div 
+                    key={node.id} 
+                    ref={(el) => { if (el) labelsRef.current[i] = el; }}
+                    style={{ 
+                        position: 'absolute', 
+                        top: 0, 
+                        left: 0, 
+                        background: 'rgba(5, 14, 26, 0.85)',
+                        backdropFilter: 'blur(4px)',
+                        border: `1px solid #${node.color.toString(16).padStart(6, '0')}`,
+                        padding: '4px 10px',
+                        borderRadius: 20,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: 'white',
+                        whiteSpace: 'nowrap',
+                        boxShadow: `0 0 10px rgba(0,0,0,0.5)`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6
+                    }}
+                 >
+                     <span style={{ fontSize: 14 }}>{node.icon}</span>
+                     {node.name}
+                 </div>
+             ))}
           </div>
+
+          {selectedNode && (
+            <div style={{ position: 'absolute', bottom: 16, left: 16, right: 16 }}>
+                <Card cornerAccent style={{ borderColor: `#${selectedNode.color.toString(16).padStart(6, '0')}` }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: 24 }}>{selectedNode.icon}</span>
+                    <h3 style={{ fontSize: 16, fontFamily: 'var(--font-display)', margin: 0 }}>{selectedNode.name}</h3>
+                </div>
+                <p style={{ marginTop: 8, color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.5 }}>{selectedNode.info}</p>
+                </Card>
+            </div>
+          )}
         </div>
 
-        <div>
-          <Card style={{ marginBottom: 16 }}>
-            <MicroLabel>Controles de flujo</MicroLabel>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '12px 0 16px' }}>
-              {Object.keys(SCENARIOS).map((nombre) => (
-                <button
-                  key={nombre}
-                  onClick={() => aplicarEscenario(nombre)}
-                  style={{
-                    padding: '6px 14px',
-                    borderRadius: 'var(--radius-pill)',
-                    border: `1px solid ${scenario === nombre ? 'var(--brand)' : 'var(--border-hairline)'}`,
-                    background: scenario === nombre ? 'var(--cyan-a12)' : 'transparent',
-                    color: 'var(--text-primary)',
-                    fontSize: 12,
-                    cursor: 'pointer',
-                    textTransform: 'capitalize',
-                  }}
-                >
-                  {nombre}
-                </button>
-              ))}
+        {/* Panel Lateral: Diagnóstico y Controles Manuales */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          
+          <Card>
+            <MicroLabel>Diagnóstico Actual</MicroLabel>
+            
+            {/* Indicadores Clave Simplificados */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, margin: '16px 0' }}>
+              <StatMini label="Tamaño Economía (PIB)" value={stats.pib} color="var(--brand)" />
+              <StatMini label="Ahorro Familias" value={stats.ahorro} color={stats.ahorro >= 0 ? 'var(--data-up)' : 'var(--data-down)'} />
             </div>
 
-            {FLOW_DEFS.map((flow) => (
-              <div key={flow.id} style={{ marginBottom: 16 }}>
-                <label style={{ fontSize: 13, fontWeight: 600, color: FLOW_LABELS[flow.id].color }}>{flow.label}</label>
-                <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '2px 0 6px' }}>{FLOW_LABELS[flow.id].desc}</p>
-                <input
-                  type="range"
-                  min={FLOW_LABELS[flow.id].min}
-                  max={FLOW_LABELS[flow.id].max}
-                  value={flujos[flow.id]}
-                  onChange={(e) => actualizarFlujo(flow.id, Number(e.target.value))}
-                  style={{ width: '100%', accentColor: FLOW_LABELS[flow.id].color }}
-                />
-                <div style={{ textAlign: 'right', fontSize: 12, fontWeight: 700, color: FLOW_LABELS[flow.id].color }}>
-                  {flujos[flow.id]}
-                </div>
-              </div>
-            ))}
+            {/* Panel de Insights (Lenguaje Natural) */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {insights.map((insight, idx) => (
+                    <div key={idx} style={{ 
+                        display: 'flex', 
+                        gap: 12, 
+                        alignItems: 'flex-start',
+                        padding: 12,
+                        background: 'var(--surface-well)',
+                        borderLeft: `3px solid ${getInsightColor(insight.tipo)}`,
+                        borderRadius: '0 4px 4px 0'
+                    }}>
+                        <span style={{ fontSize: 16, marginTop: -2 }}>
+                            {insight.tipo === 'ok' ? '✅' : insight.tipo === 'alerta' ? '⚠️' : insight.tipo === 'peligro' ? '🚨' : '💡'}
+                        </span>
+                        <span style={{ fontSize: 13, color: 'var(--text-primary)', lineHeight: 1.5 }}>
+                            {insight.texto}
+                        </span>
+                    </div>
+                ))}
+            </div>
           </Card>
 
           <Card>
-            <MicroLabel>Indicadores</MicroLabel>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
-              <StatMini label="PIB Aprox." value={stats.pib} color="var(--brand)" />
-              <StatMini label="Ahorro" value={stats.ahorro} color={stats.ahorro >= 0 ? 'var(--data-up)' : 'var(--accent)'} />
-              <StatMini
-                label="Balance Fiscal"
-                value={stats.balanceFiscal}
-                color={stats.balanceFiscal >= 0 ? 'var(--data-up)' : 'var(--data-down)'}
-                signed
-              />
-              <StatMini
-                label="Bal. Comercial"
-                value={stats.balanceComercial}
-                color={stats.balanceComercial >= 0 ? 'var(--data-up)' : 'var(--data-down)'}
-                signed
-              />
+            <MicroLabel>Modificar Flujos Manualmente</MicroLabel>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16, marginTop: 4 }}>
+                Mueve los controles para ver cómo una decisión afecta a los demás actores en tiempo real.
+            </p>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+                {FLOW_DEFS.map((flow) => (
+                <div key={flow.id} style={{ background: 'var(--surface-well)', padding: 12, borderRadius: 'var(--radius)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                        <label style={{ fontSize: 13, fontWeight: 600, color: FLOW_LABELS[flow.id].color }}>{flow.label}</label>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)', background: 'var(--surface-card)', padding: '2px 6px', borderRadius: 4 }}>
+                            {flujos[flow.id]}
+                        </span>
+                    </div>
+                    <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '0 0 10px 0', minHeight: 30 }}>
+                        {FLOW_LABELS[flow.id].desc}
+                    </p>
+                    <input
+                        type="range"
+                        min={FLOW_LABELS[flow.id].min}
+                        max={FLOW_LABELS[flow.id].max}
+                        value={flujos[flow.id]}
+                        onChange={(e) => actualizarFlujo(flow.id, Number(e.target.value))}
+                        style={{ width: '100%', accentColor: FLOW_LABELS[flow.id].color }}
+                    />
+                </div>
+                ))}
             </div>
           </Card>
+
         </div>
       </div>
     </div>
@@ -455,12 +596,12 @@ export function Simulador3D() {
 
 function StatMini({ label, value, color, signed = false }: { label: string; value: number; color: string; signed?: boolean }) {
   return (
-    <div style={{ background: 'var(--surface-well)', borderRadius: 'var(--radius)', padding: 12, textAlign: 'center' }}>
-      <div style={{ fontSize: 20, fontWeight: 800, color }}>
+    <div style={{ background: 'var(--surface-input)', borderRadius: 'var(--radius)', padding: '16px 12px', textAlign: 'center', border: '1px solid var(--border-soft)' }}>
+      <div style={{ fontSize: 24, fontWeight: 800, color, fontFamily: 'var(--font-mono)' }}>
         {signed && value >= 0 ? '+' : ''}
         {value}
       </div>
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-tag)' }}>
+      <div style={{ fontSize: 11, color: 'var(--text-primary)', fontWeight: 600, marginTop: 4 }}>
         {label}
       </div>
     </div>
