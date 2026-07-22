@@ -15,7 +15,9 @@ const LINKS = [
   { href: '/comparador-escuelas', label: 'Comparador' },
   { href: '/economia-peruana', label: 'Perú' },
   { href: '/inflacion-desigual', label: 'Inflación' },
-  { href: '/datos-economicos', label: 'Datos' },
+  { href: '/economia-mundial', label: 'Macro Global' },
+  { href: '/simulador-3d', label: 'Simulador' },
+  { href: '/calculadoras', label: 'Calculadoras' },
   { href: '/recursos', label: 'Recursos' },
 ];
 

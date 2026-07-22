@@ -12,7 +12,7 @@ const HERRAMIENTAS = [
   { href: '/simulador-3d', label: 'Simulador 3D' },
   { href: '/simulador-oferta-demanda', label: 'Oferta y Demanda' },
   { href: '/calculadoras', label: 'Calculadora VAN/TIR' },
-  { href: '/datos-economicos', label: 'Panel de Datos' },
+  { href: '/economia-mundial', label: 'Panel de Datos' },
   { href: '/inflacion-desigual', label: 'Mapa de Inflación Desigual' },
   { href: '/materias/simulador-hipotesis', label: 'Hipótesis' },
 ];
