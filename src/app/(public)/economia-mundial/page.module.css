@@ -9,6 +9,28 @@
   text-align: center;
 }
 
+.heroIllustration {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto 32px auto;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-soft);
+}
+
+.heroImage {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.heroImage:hover {
+  transform: scale(1.02);
+}
+
 .title {
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 5vw, 4.5rem);
