@@ -7,7 +7,7 @@ export type { CardProps } from './Card';
 export { FadeIn } from './FadeIn';
 export type { FadeInProps } from './FadeIn';
 
-export { CustomCursor } from './CustomCursor';
+
 
 export { MicroLabel } from './MicroLabel';
 export type { MicroLabelProps } from './MicroLabel';
