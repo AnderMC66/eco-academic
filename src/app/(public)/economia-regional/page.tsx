@@ -117,6 +117,33 @@ export default function EconomiaRegionalPage() {
                 </span>
                 <span className={styles.statValue}>{selectedDept.main_activity}</span>
               </div>
+
+              {/* Gráfico Estadístico CSS Puro */}
+              <div className={styles.chartSection}>
+                <h3 className={styles.chartTitle}>Comparativa de PBI a nivel nacional</h3>
+                
+                <div className={styles.chartRow}>
+                  <span className={styles.chartRegionName}>{selectedDept.name}</span>
+                  <div className={styles.barBackground}>
+                    <div 
+                      className={styles.barFill} 
+                      style={{ width: `${Math.max(selectedDept.gdp_share, 1)}%` }}
+                    ></div>
+                  </div>
+                  <span className={styles.chartValue}>{selectedDept.gdp_share}%</span>
+                </div>
+
+                <div className={styles.chartRow}>
+                  <span className={styles.chartRegionName}>Resto del Perú</span>
+                  <div className={styles.barBackground}>
+                    <div 
+                      className={styles.barFillRest} 
+                      style={{ width: `${100 - selectedDept.gdp_share}%` }}
+                    ></div>
+                  </div>
+                  <span className={styles.chartValue}>{(100 - selectedDept.gdp_share).toFixed(1)}%</span>
+                </div>
+              </div>
               
               <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--border-soft)', fontSize: 12, color: 'var(--text-muted)' }}>
                 * Datos administrativos basados en el estándar nacional de Ubigeos. <br />
