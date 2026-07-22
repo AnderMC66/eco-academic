@@ -27,8 +27,7 @@ body::before, body::after {
   border-radius: 50%;
   z-index: -1;
   pointer-events: none;
-  will-change: transform;
-  animation: float 20s infinite alternate ease-in-out;
+  /* animation removed to guarantee perfect scroll performance */
 }
 
 body::before {
