@@ -18,7 +18,6 @@ interface FlowDef {
 interface NodeDatum {
   id: string;
   name: string;
-  icon: string;
   color: number;
   pos: [number, number, number];
   info: string;
@@ -28,7 +27,6 @@ const NODE_DATA: NodeDatum[] = [
   {
     id: 'hogares',
     name: 'Hogares (Familias)',
-    icon: '🏠',
     color: 0x3b82f6,
     pos: [0, 0, 4.5],
     info: 'Las familias reciben ingresos por su trabajo y los gastan en consumir bienes. Lo que no gastan ni pagan en impuestos, lo ahorran.',
@@ -36,7 +34,6 @@ const NODE_DATA: NodeDatum[] = [
   {
     id: 'empresas',
     name: 'Empresas',
-    icon: '🏭',
     color: 0x10b981,
     pos: [4.5, 0, 0],
     info: 'Las empresas producen todo lo que compramos. Contratan trabajadores (pagando salarios) e invierten para crecer.',
@@ -44,7 +41,6 @@ const NODE_DATA: NodeDatum[] = [
   {
     id: 'gobierno',
     name: 'Estado / Gobierno',
-    icon: '🏛️',
     color: 0xef4444,
     pos: [0, 0, -4.5],
     info: 'El gobierno recauda impuestos de todos para pagar colegios, hospitales, obras públicas y entregar ayudas (transferencias).',
@@ -52,7 +48,6 @@ const NODE_DATA: NodeDatum[] = [
   {
     id: 'exterior',
     name: 'Sector Externo (Mundo)',
-    icon: '🌍',
     color: 0x8b5cf6,
     pos: [-4.5, 0, 0],
     info: 'El resto de países con los que comerciamos. Les vendemos nuestros productos (Exportaciones) y les compramos (Importaciones).',
@@ -488,8 +483,7 @@ export function Simulador3D() {
                         position: 'absolute', 
                         top: 0, 
                         left: 0, 
-                        background: 'rgba(5, 14, 26, 0.85)',
-                        backdropFilter: 'blur(4px)',
+                        background: 'rgba(5, 14, 26, 0.95)',
                         border: `1px solid #${node.color.toString(16).padStart(6, '0')}`,
                         padding: '4px 10px',
                         borderRadius: 20,
@@ -503,7 +497,6 @@ export function Simulador3D() {
                         gap: 6
                     }}
                  >
-                     <span style={{ fontSize: 14 }}>{node.icon}</span>
                      {node.name}
                  </div>
              ))}
@@ -513,7 +506,6 @@ export function Simulador3D() {
             <div style={{ position: 'absolute', bottom: 16, left: 16, right: 16 }}>
                 <Card cornerAccent style={{ borderColor: `#${selectedNode.color.toString(16).padStart(6, '0')}` }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 24 }}>{selectedNode.icon}</span>
                     <h3 style={{ fontSize: 16, fontFamily: 'var(--font-display)', margin: 0 }}>{selectedNode.name}</h3>
                 </div>
                 <p style={{ marginTop: 8, color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.5 }}>{selectedNode.info}</p>

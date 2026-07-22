@@ -18,29 +18,27 @@ body {
   position: relative;
 }
 
-/* Background animated gradient blobs */
+/* Background animated gradient blobs (Optimized to prevent lag) */
 body::before, body::after {
   content: "";
-  position: absolute;
+  position: fixed; /* Fixed prevents repaints on scroll */
   width: 600px;
   height: 600px;
   border-radius: 50%;
-  filter: blur(100px);
   z-index: -1;
-  opacity: 0.15;
   pointer-events: none;
   will-change: transform;
   animation: float 20s infinite alternate ease-in-out;
 }
 
 body::before {
-  background: var(--brand);
+  background: radial-gradient(circle, rgba(0, 200, 232, 0.08) 0%, rgba(0, 200, 232, 0) 70%);
   top: -200px;
   left: -200px;
 }
 
 body::after {
-  background: var(--accent);
+  background: radial-gradient(circle, rgba(240, 165, 0, 0.08) 0%, rgba(240, 165, 0, 0) 70%);
   bottom: -200px;
   right: -200px;
   animation-duration: 25s;
@@ -401,12 +399,3 @@ textarea.form-input {
   animation: fade-in-area 2s ease-out 1.5s forwards;
 }
 
-/* ── Custom Cursor Styles ── */
-@media (pointer: fine) {
-  body {
-    cursor: none;
-  }
-  a, button, input, select, textarea, [role="button"], [tabindex="0"], label {
-    cursor: none !important;
-  }
-}

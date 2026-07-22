@@ -4,7 +4,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 import { SITE_URL } from '@/lib/site';
-import { NetworkBackground, CustomCursor } from '@/components/ui';
+import { NetworkBackground } from '@/components/ui';
 
 // Fuentes auto-hospedadas vía next/font: sin petición a Google en runtime,
 // sin flash de texto sin estilo. tokens.css consume estas variables.
@@ -42,7 +42,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es" className={`${playfair.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}>
       <body>
         <NetworkBackground />
-        <CustomCursor />
         {children}
         <Analytics />
         <SpeedInsights />
