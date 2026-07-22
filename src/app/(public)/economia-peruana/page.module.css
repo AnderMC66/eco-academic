@@ -180,3 +180,99 @@
   font-size: 16px;
   text-align: center;
 }
+
+.newspaperLayout {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+@media (min-width: 1024px) {
+  .newspaperLayout {
+    flex-direction: row;
+  }
+}
+
+.mainContent {
+  flex: 1;
+}
+
+.sidebar {
+  width: 100%;
+  border-top: 2px solid var(--border-strong);
+  padding-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    width: 320px;
+    flex-shrink: 0;
+    border-top: none;
+    border-left: 1px solid var(--border-strong);
+    padding-top: 0;
+    padding-left: 32px;
+  }
+}
+
+.widget {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px dashed var(--border-soft);
+}
+
+.widgetTitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+
+.marketItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.marketName {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.marketValue {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.marketChangeUp {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--data-up);
+  margin-left: 8px;
+}
+
+.marketChangeDown {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--data-down);
+  margin-left: 8px;
+}
+
+.adBox {
+  background: var(--surface-well);
+  border: 1px solid var(--border-soft);
+  padding: 24px;
+  text-align: center;
+  font-family: var(--font-playfair);
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 13px;
+}
