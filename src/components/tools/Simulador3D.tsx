@@ -172,6 +172,7 @@ export function Simulador3D() {
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.enablePan = false;
+    controls.enableZoom = false; // <-- Esto previene que el simulador se "coma" el scroll de la página
     controls.minDistance = 10;
     controls.maxDistance = 30;
     controls.autoRotate = true;
