@@ -1,5 +1,4 @@
-import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
-import { GetPensamientoEventosHandler } from '@/application/pensamiento-economico';
+import { getPensamientoEventos } from '@/lib/content';
 import { MicroLabel } from '@/components/ui';
 import { TimelinePensamiento } from '@/components/content/TimelinePensamiento';
 
@@ -10,23 +9,7 @@ export const metadata = {
 };
 
 export default async function PensamientoEconomicoPage() {
-  const handler = new GetPensamientoEventosHandler(GetServiceProvider().pensamientoEventoRepository);
-  const result = await handler.Handle({});
-
-  // Aplanar: son Server -> Client boundary y las entidades de dominio son
-  // instancias de clase, que Next.js no permite pasar a un 'use client'.
-  const eventos = (result.isSuccess ? result.value! : []).map((evento) => ({
-    id: evento.id,
-    escuela: evento.escuela,
-    periodo: evento.periodo,
-    titulo: evento.titulo,
-    cuerpoMd: evento.cuerpoMd,
-    cita: evento.cita ?? null,
-    figuras: evento.figuras.map((figura) => ({
-      nombre: figura.nombre,
-      economistaSlug: figura.economista_slug,
-    })),
-  }));
+  const eventos = await getPensamientoEventos();
 
   return (
     <main style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px var(--space-24)' }}>

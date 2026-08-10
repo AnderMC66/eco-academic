@@ -1,5 +1,7 @@
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
-import { ParseJsonBody } from '@/lib/api-helpers';
+import { InvalidSlugResponse, ParseJsonBody, SLUG_REGEX } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { UpdateEconomistaHandler } from '../../../../application/economistas/commands/UpdateEconomistaHandler';
@@ -23,6 +25,12 @@ export async function PUT(request: NextRequest, { params }: Params) {
   const body = await ParseJsonBody(request);
   if (!body) {
     return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
+
+  // El POST ya rechazaba slugs con formato inválido; el PUT no, así que se
+  // podía romper una URL pública editando un registro existente.
+  if (body.slug !== undefined && !SLUG_REGEX.test(String(body.slug))) {
+    return InvalidSlugResponse();
   }
 
   const command: UpdateEconomistaCommand = {
@@ -51,6 +59,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: result.error }, { status });
   }
 
+  revalidateTag(CacheTags.economistas, 'max');
+
   return NextResponse.json(result.value);
 }
 
@@ -71,6 +81,8 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   if (result.isFailure) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
+
+  revalidateTag(CacheTags.economistas, 'max');
 
   return NextResponse.json({ ok: true });
 }

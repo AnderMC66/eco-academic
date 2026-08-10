@@ -1,38 +1,53 @@
 import { createElement } from 'react';
 import { notFound } from 'next/navigation';
-import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
-import { GetMateriaBySlugHandler } from '@/application/materias';
-import { GetTemasByMateriaHandler } from '@/application/temas';
+import { getMateriaSlugsParaPrerender, getMateriaBySlug, getTemasByMateria } from '@/lib/content';
 import { Card, MicroLabel } from '@/components/ui';
 import { MarkdownRenderer } from '@/components/content/MarkdownRenderer';
 import { getIcon } from '@/lib/icon-map';
 import { HERRAMIENTAS_REGISTRY } from '@/components/tools/registry';
+import { SITE_URL } from '@/lib/site';
 
 interface MateriaPageParams {
   params: Promise<{ slug: string }>;
 }
 
+/**
+ * Prerenderiza una página por materia. Además de la ganancia obvia de
+ * rendimiento, con Cache Components esto es lo que permite que `params` deje
+ * de contar como dato de request y la ruta entre al shell estático.
+ */
+export async function generateStaticParams() {
+  const slugs = await getMateriaSlugsParaPrerender();
+  return slugs.map((slug) => ({ slug }));
+}
+
 export async function generateMetadata({ params }: MateriaPageParams) {
   const { slug } = await params;
-  const sp = GetServiceProvider();
-  const result = await new GetMateriaBySlugHandler(sp.materiaRepository).Handle({ slug });
-  if (!result.isSuccess) return { title: 'Materia' };
+  const materia = await getMateriaBySlug(slug);
+  if (!materia) return { title: 'Materia' };
 
-  return { title: result.value!.nombre, description: result.value!.descripcion };
+  return {
+    title: materia.nombre,
+    description: materia.descripcion,
+    alternates: { canonical: `${SITE_URL}/materias/${materia.slug}` },
+    openGraph: {
+      title: materia.nombre,
+      description: materia.descripcion,
+      url: `${SITE_URL}/materias/${materia.slug}`,
+      type: 'article',
+    },
+  };
 }
 
 export default async function MateriaPage({ params }: MateriaPageParams) {
   const { slug } = await params;
-  const sp = GetServiceProvider();
 
-  const materiaResult = await new GetMateriaBySlugHandler(sp.materiaRepository).Handle({ slug });
-  if (materiaResult.isFailure) {
+  const materia = await getMateriaBySlug(slug);
+  if (!materia) {
     notFound();
   }
-  const materia = materiaResult.value!;
 
-  const temasResult = await new GetTemasByMateriaHandler(sp.temaRepository).Handle({ materiaId: materia.id });
-  const temas = temasResult.isSuccess ? temasResult.value! : [];
+  const temas = await getTemasByMateria(materia.id);
 
   return (
     <main style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px var(--space-24)' }}>

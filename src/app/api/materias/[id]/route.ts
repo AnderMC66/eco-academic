@@ -1,5 +1,7 @@
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
-import { ParseJsonBody } from '@/lib/api-helpers';
+import { InvalidSlugResponse, ParseJsonBody, SLUG_REGEX } from '@/lib/api-helpers';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetCurrentUser } from '@/infrastructure/auth/GetCurrentUser';
 import { UpdateMateriaHandler, UpdateMateriaCommand, DeleteMateriaHandler } from '@/application/materias';
@@ -23,6 +25,12 @@ export async function PUT(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
   }
 
+  // El POST ya rechazaba slugs con formato inválido; el PUT no, así que se
+  // podía romper una URL pública editando un registro existente.
+  if (body.slug !== undefined && !SLUG_REGEX.test(String(body.slug))) {
+    return InvalidSlugResponse();
+  }
+
   const command: UpdateMateriaCommand = {
     id,
     slug: body.slug,
@@ -40,6 +48,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
   if (result.isFailure) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
+
+  revalidateTag(CacheTags.materias, 'max');
 
   return NextResponse.json(result.value);
 }
@@ -61,6 +71,8 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   if (result.isFailure) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
+
+  revalidateTag(CacheTags.materias, 'max');
 
   return new NextResponse(null, { status: 204 });
 }

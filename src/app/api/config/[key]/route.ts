@@ -1,3 +1,5 @@
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
 import { InternalError } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
@@ -42,6 +44,8 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   if (deleteResult.isFailure) {
     return InternalError('/api/config/[key]', deleteResult.error);
   }
+
+  revalidateTag(CacheTags.config, 'max');
 
   return new NextResponse(null, { status: 204 });
 }

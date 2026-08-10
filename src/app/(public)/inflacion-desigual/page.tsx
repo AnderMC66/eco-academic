@@ -1,3 +1,4 @@
+import { cacheLife } from 'next/cache';
 import { MicroLabel } from '@/components/ui';
 import { InflacionDesigualDashboard } from '@/components/tools/inflacion-desigual/InflacionDesigualDashboard';
 import { construirDatosDashboard, type DatosDashboard } from '@/lib/inflacion-desigual/modelo';
@@ -8,11 +9,12 @@ export const metadata = {
     'La inflación oficial del BCRP es un promedio nacional. Este mapa recalcula una inflación efectiva por decil de ingreso y departamento del Perú, cruzando el IPC del BCRP con la estructura de gasto de INEI/ENAHO.',
 };
 
-// La API del BCRP se consulta en el servidor y se revalida cada 12h — no
-// requiere credenciales propias, es la API pública del BCRP.
-export const revalidate = 43200;
-
+// La API del BCRP se consulta en el servidor y se cachea — no requiere
+// credenciales propias, es la API pública del BCRP.
 async function cargarDatos(): Promise<{ datos: DatosDashboard | null; error: string | null }> {
+  'use cache';
+  cacheLife('days');
+
   try {
     const datos = await construirDatosDashboard();
     return { datos, error: null };

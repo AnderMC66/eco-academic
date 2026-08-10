@@ -1,9 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
-import { GetMateriasHandler } from '@/application/materias';
-import { GetEconomistasHandler } from '@/application/economistas';
-import { GetIndicadoresHandler } from '@/application/indicadores';
+import { getMaterias, getEconomistas, getIndicadores } from '@/lib/content';
 import { Card, StatBlock, Button, MicroLabel, Tag, FadeIn } from '@/components/ui';
 import { getIcon } from '@/lib/icon-map';
 import styles from './page.module.css';
@@ -44,17 +41,13 @@ function buildMiniChartGeometry(data: typeof GDP_TRIMESTRAL) {
 }
 
 export default async function Home() {
-  const sp = GetServiceProvider();
-
-  const [materiasResult, economistasResult, indicadoresResult] = await Promise.all([
-    new GetMateriasHandler(sp.materiaRepository).Handle(),
-    new GetEconomistasHandler(sp.economistaRepository).Handle(),
-    new GetIndicadoresHandler(sp.indicadorRepository).Handle({ soloDashboard: true }),
+  const [materias, todosEconomistas, todosIndicadores] = await Promise.all([
+    getMaterias(),
+    getEconomistas(),
+    getIndicadores('dashboard'),
   ]);
 
-  const materias = materiasResult.isSuccess ? materiasResult.value! : [];
-  const economistas = economistasResult.isSuccess ? economistasResult.value!.slice(0, 3) : [];
-  const todosIndicadores = indicadoresResult.isSuccess ? indicadoresResult.value! : [];
+  const economistas = todosEconomistas.slice(0, 3);
   const indicadores = todosIndicadores.slice(0, 4);
   const penUsd = todosIndicadores.find((i) => i.simbolo === 'PEN/USD');
   const tasaRef = todosIndicadores.find((i) => i.simbolo === 'BCRP-TASA-REF');
@@ -269,7 +262,7 @@ export default async function Home() {
           <div className={styles.grid}>
             {economistas.map((economista, i) => (
               <FadeIn key={economista.slug} delay={0.1 * i} direction="up" style={{ height: '100%' }}>
-                <Link href={`/economistas#${economista.slug}`} style={{ display: 'block', height: '100%' }}>
+                <Link href={`/economistas/${economista.slug}`} style={{ display: 'block', height: '100%' }}>
                 <Card hover style={{ height: '100%' }}>
                   <Tag>{economista.escuela}</Tag>
                   <h3 className={styles.cardTitle}>

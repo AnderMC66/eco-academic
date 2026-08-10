@@ -1,3 +1,5 @@
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
 import { InternalError } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
@@ -29,6 +31,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
     return InternalError('/api/recursos/[id]', result.error);
   }
 
+  revalidateTag(CacheTags.recursos, 'max');
+
   return NextResponse.json(result.value);
 }
 
@@ -48,6 +52,8 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   if (result.isFailure) {
     return InternalError('/api/recursos/[id]', result.error);
   }
+
+  revalidateTag(CacheTags.recursos, 'max');
 
   return new NextResponse(null, { status: 204 });
 }

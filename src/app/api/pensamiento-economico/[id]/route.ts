@@ -1,3 +1,5 @@
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
 import { ParseJsonBody } from '@/lib/api-helpers';
 import { GetCurrentUser } from '@/infrastructure/auth/GetCurrentUser';
@@ -32,6 +34,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
 
+  revalidateTag(CacheTags.pensamiento, 'max');
+
   return NextResponse.json(result.value);
 }
 
@@ -48,6 +52,8 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
   if (result.isFailure) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
+
+  revalidateTag(CacheTags.pensamiento, 'max');
 
   return NextResponse.json({ ok: true });
 }

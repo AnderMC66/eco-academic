@@ -1,3 +1,5 @@
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
 import { InternalError } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../infrastructure/auth/GetCurrentUser';
@@ -38,6 +40,8 @@ export async function POST(request: NextRequest) {
     const status = result.error?.includes('already exists') ? 409 : 500;
     return NextResponse.json({ error: result.error }, { status });
   }
+
+  revalidateTag(CacheTags.config, 'max');
 
   return NextResponse.json(result.value, { status: 201 });
 }

@@ -1,3 +1,5 @@
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
 import { InternalError, PUBLIC_CACHE_HEADERS } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../infrastructure/auth/GetCurrentUser';
@@ -34,6 +36,8 @@ export async function POST(request: NextRequest) {
   if (result.isFailure) {
     return InternalError('/api/recursos', result.error);
   }
+
+  revalidateTag(CacheTags.recursos, 'max');
 
   return NextResponse.json(result.value, { status: 201 });
 }

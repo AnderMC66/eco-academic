@@ -26,10 +26,15 @@
   --violet-400:#A78BFA;
   --emerald-400:#34D399;
 
-  /* Text */
+  /* Text
+     --ink-500 se usa para texto de cuerpo (descripciones, pies, footer). El
+     valor anterior (#5B7A9A) daba 4.34:1 sobre --navy-900: por debajo del
+     4.5:1 que exige WCAG AA para texto normal. #7E9CBB da 6.3:1 y mantiene
+     el mismo matiz frío.
+     --ink-700 solo viste placeholders (texto no esencial). */
   --ink-100: #E8EDF5;
-  --ink-500: #5B7A9A;
-  --ink-700: #3D5A73;
+  --ink-500: #7E9CBB;
+  --ink-700: #5B7A9A;
 
   /* Cyan alpha ladder (borders, tints, glows) */
   --cyan-a05: rgba(0, 200, 232, 0.05);

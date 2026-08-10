@@ -1,3 +1,5 @@
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
 import { InternalError, InvalidSlugResponse, PUBLIC_CACHE_HEADERS, ParseJsonBody, SLUG_REGEX } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../infrastructure/auth/GetCurrentUser';
@@ -58,6 +60,8 @@ export async function POST(request: NextRequest) {
   if (result.isFailure) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
+
+  revalidateTag(CacheTags.casosPeru, 'max');
 
   return NextResponse.json(result.value, { status: 201 });
 }

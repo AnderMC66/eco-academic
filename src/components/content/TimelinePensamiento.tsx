@@ -6,7 +6,7 @@ import { Card, Button } from '@/components/ui';
 
 interface FiguraViewModel {
   nombre: string;
-  economistaSlug?: string;
+  economistaSlug?: string | null;
 }
 
 export interface EventoPensamientoViewModel {
@@ -105,7 +105,7 @@ export function TimelinePensamiento({ eventos }: { eventos: EventoPensamientoVie
                         textDecoration: 'none',
                       };
                       return figura.economistaSlug ? (
-                        <Link key={figura.nombre} href={`/economistas#${figura.economistaSlug}`} style={pillStyle}>
+                        <Link key={figura.nombre} href={`/economistas/${figura.economistaSlug}`} style={pillStyle}>
                           {figura.nombre}
                         </Link>
                       ) : (

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Card, MicroLabel, Tag } from '@/components/ui';
+import { Card, MicroLabel } from '@/components/ui';
 
 type FlowId = 'consumo' | 'salarios' | 'impuestos' | 'gasto' | 'export' | 'import' | 'transfer';
 

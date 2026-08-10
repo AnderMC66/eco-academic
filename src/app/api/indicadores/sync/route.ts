@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
+import { CacheTags } from '@/lib/cache-tags';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { UpsertIndicadorHandler, type UpsertIndicadorCommand } from '@/application/indicadores';
 
@@ -105,8 +107,17 @@ function leerSerie(data: BcrpSeries, fragmentoNombre: string, unidad: 'pp' | 'pb
 }
 
 export async function GET(request: NextRequest) {
+  // Sin el guard explícito, si CRON_SECRET no está configurada la
+  // comparación se hace contra la cadena "Bearer undefined", que cualquiera
+  // puede enviar: el endpoint quedaría abierto justo cuando falta el secreto.
+  const secret = process.env.CRON_SECRET;
+  if (!secret) {
+    console.error('[api/indicadores/sync] CRON_SECRET no está configurada; se rechaza la petición.');
+    return NextResponse.json({ error: 'Sincronización no configurada' }, { status: 503 });
+  }
+
   const authHeader = request.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (authHeader !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
   }
 
@@ -253,6 +264,10 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     resultados['PBI-PERU'] = `error: ${error instanceof Error ? error.message : String(error)}`;
   }
+
+  // Sin esto el cron actualizaba la base pero el ticker y la home seguían
+  // sirviendo la copia cacheada: los datos nuevos no llegaban a nadie.
+  revalidateTag(CacheTags.indicadores, 'max');
 
   return NextResponse.json({ sincronizado: new Date().toISOString(), resultados });
 }

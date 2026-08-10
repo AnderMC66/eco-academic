@@ -1,6 +1,13 @@
 import Image from 'next/image';
+import { cacheLife } from 'next/cache';
 import { getIcon } from '@/lib/icon-map';
 import styles from './page.module.css';
+
+// Los iconos se resuelven a nivel de módulo: llamar a getIcon() dentro del
+// render crea un componente nuevo en cada pasada, lo que rompe la
+// reconciliación de React (regla react-hooks/static-components).
+const TrendingIcon = getIcon('trending-up');
+const DollarIcon = getIcon('dollar-sign');
 
 export const metadata = {
   title: 'Economía Mundial',
@@ -29,59 +36,55 @@ const formatPercent = (value: number | null) => {
   return `${value.toFixed(2)}%`;
 };
 
-async function fetchWorldBankIndicator(indicatorCode: string) {
-  // En vez de mrnev=1 que puede colgar la API del Banco Mundial, usamos un año fijo reciente o mrnev=1 pero con timeout estricto.
+interface WorldBankRow {
+  countryId: string;
+  countryName: string;
+  value: number | null;
+  year: string;
+}
+
+/** Forma cruda de la respuesta del Banco Mundial (data[1] es el array de filas). */
+interface WorldBankApiRow {
+  country: { id: string; value: string };
+  value: number | null;
+  date: string;
+}
+
+/**
+ * Serie del Banco Mundial. Si la API falla devuelve `[]` y la página lo dice:
+ * antes caía a un array de cifras inventadas indistinguibles de las reales,
+ * lo que convertía un fallo de red en desinformación silenciosa.
+ */
+async function fetchWorldBankIndicator(indicatorCode: string): Promise<WorldBankRow[]> {
+  'use cache';
+  cacheLife('days');
+
   const url = `https://api.worldbank.org/v2/country/pe;cl;co;mx;ar;br/indicator/${indicatorCode}?format=json&date=2022`;
-  
+
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500); // 3.5 segundos maximo
-    
-    const res = await fetch(url, { 
-      next: { revalidate: 86400 },
-      signal: controller.signal,
-      headers: { 'Accept': 'application/json' }
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(3500),
+      headers: { Accept: 'application/json' },
     });
-    
-    clearTimeout(timeoutId);
-    
+
     if (!res.ok) return [];
 
-    const text = await res.text();
-    const data = JSON.parse(text);
-    
-    // World Bank retorna un array donde index 1 tiene los datos
-    if (!data || !data[1]) return [];
-    
-    return data[1].map((item: any) => ({
-      countryId: item.country.id,
-      countryName: item.country.value,
-      value: item.value,
-      year: item.date
-    })).sort((a: any, b: any) => (b.value || 0) - (a.value || 0)); // Sort descending
+    const data = JSON.parse(await res.text());
 
+    // World Bank retorna un array donde index 1 tiene los datos
+    if (!Array.isArray(data) || !Array.isArray(data[1])) return [];
+
+    return (data[1] as WorldBankApiRow[])
+      .map((item) => ({
+        countryId: item.country.id,
+        countryName: item.country.value,
+        value: item.value,
+        year: item.date,
+      }))
+      .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
   } catch (error) {
     console.error(`Error fetching World Bank data for ${indicatorCode}:`, error);
-    // Retornamos un mock realista para que la UI no se quede vacía si la API falla
-    if (indicatorCode === 'NY.GDP.MKTP.CD') {
-       return [
-         { countryId: 'BR', countryName: 'Brazil', value: 1920000000000, year: '2022' },
-         { countryId: 'MX', countryName: 'Mexico', value: 1414000000000, year: '2022' },
-         { countryId: 'AR', countryName: 'Argentina', value: 632000000000, year: '2022' },
-         { countryId: 'CO', countryName: 'Colombia', value: 343000000000, year: '2022' },
-         { countryId: 'CL', countryName: 'Chile', value: 301000000000, year: '2022' },
-         { countryId: 'PE', countryName: 'Peru', value: 242000000000, year: '2022' }
-       ];
-    } else {
-       return [
-         { countryId: 'AR', countryName: 'Argentina', value: 72.4, year: '2022' },
-         { countryId: 'CL', countryName: 'Chile', value: 11.6, year: '2022' },
-         { countryId: 'CO', countryName: 'Colombia', value: 10.2, year: '2022' },
-         { countryId: 'BR', countryName: 'Brazil', value: 9.3, year: '2022' },
-         { countryId: 'PE', countryName: 'Peru', value: 8.3, year: '2022' },
-         { countryId: 'MX', countryName: 'Mexico', value: 7.9, year: '2022' }
-       ].sort((a, b) => b.value - a.value);
-    }
+    return [];
   }
 }
 
@@ -93,10 +96,6 @@ export default async function EconomiaMundialPage() {
     fetchWorldBankIndicator('NY.GDP.MKTP.CD'),
     fetchWorldBankIndicator('FP.CPI.TOTL.ZG')
   ]);
-
-  const GlobeIcon = getIcon('globe');
-  const TrendingIcon = getIcon('trending-up');
-  const DollarIcon = getIcon('dollar-sign');
 
   return (
     <main className={styles.container}>
@@ -114,7 +113,7 @@ export default async function EconomiaMundialPage() {
         <h1 className={styles.title}>Perspectiva Mundial</h1>
         <p className={styles.subtitle}>
           Compara el desempeño económico de los principales países de la región utilizando
-          datos abiertos, actualizados y en tiempo real del Grupo Banco Mundial.
+          datos abiertos del Grupo Banco Mundial.
         </p>
       </header>
 
@@ -136,7 +135,7 @@ export default async function EconomiaMundialPage() {
             </thead>
             <tbody>
               {gdpData.length > 0 ? (
-                gdpData.map((row: any) => (
+                gdpData.map((row) => (
                   <tr key={row.countryId}>
                     <td>
                       <div className={styles.countryRow}>
@@ -149,7 +148,9 @@ export default async function EconomiaMundialPage() {
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan={3}>Error cargando datos...</td></tr>
+                <tr>
+                  <td colSpan={3}>No se pudieron cargar los datos del Banco Mundial. Intenta de nuevo más tarde.</td>
+                </tr>
               )}
             </tbody>
           </table>
@@ -171,7 +172,7 @@ export default async function EconomiaMundialPage() {
             </thead>
             <tbody>
               {inflationData.length > 0 ? (
-                inflationData.map((row: any) => (
+                inflationData.map((row) => (
                   <tr key={row.countryId}>
                     <td>
                       <div className={styles.countryRow}>
@@ -184,7 +185,9 @@ export default async function EconomiaMundialPage() {
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan={3}>Error cargando datos...</td></tr>
+                <tr>
+                  <td colSpan={3}>No se pudieron cargar los datos del Banco Mundial. Intenta de nuevo más tarde.</td>
+                </tr>
               )}
             </tbody>
           </table>
@@ -194,7 +197,7 @@ export default async function EconomiaMundialPage() {
 
       <div className={styles.sourceInfo}>
         <p>Datos proporcionados por la API pública del Banco Mundial (World Bank Group).</p>
-        <p>Los valores corresponden al último año con registro oficial disponible ("Most Recent Non-Empty Value").</p>
+        <p>Los valores corresponden al año de referencia 2022, el último cierre comparable para todos los países del panel.</p>
       </div>
     </main>
   );

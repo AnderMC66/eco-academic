@@ -7,7 +7,10 @@ export function NetworkBackground() {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!mountRef.current) return;
+    // Se captura el nodo ahora: para cuando corra la limpieza, mountRef.current
+    // puede ser null o apuntar a otro elemento, y el canvas quedaría huérfano.
+    const mountNode = mountRef.current;
+    if (!mountNode) return;
 
     // Escena, cámara y renderizador
     const scene = new THREE.Scene();
@@ -16,7 +19,7 @@ export function NetworkBackground() {
     
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
-    mountRef.current.appendChild(renderer.domElement);
+    mountNode.appendChild(renderer.domElement);
 
     // Parámetros de la red económica (Súper optimizados para rendimiento global)
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -129,9 +132,7 @@ export function NetworkBackground() {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationFrameId);
-      if (mountRef.current) {
-        mountRef.current.removeChild(renderer.domElement);
-      }
+      mountNode.removeChild(renderer.domElement);
       renderer.dispose();
     };
   }, []);

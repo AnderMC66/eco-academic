@@ -101,7 +101,6 @@
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--text-primary);
-  cursor: pointer;
   transition: background 0.2s ease;
 }
 
@@ -112,6 +111,50 @@
 .deptName {
   font-weight: 600;
   color: var(--brand);
+}
+
+/* La selección se dispara desde un <button> real, no desde la fila: así el
+   explorador es operable con teclado y anuncia su estado a lectores de
+   pantalla. El botón hereda la tipografía de la celda. */
+.rowButton {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowButton:hover {
+  text-decoration: underline;
+}
+
+.rowSelected td {
+  background: var(--cyan-a08);
+}
+
+.detailFootnote {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Etiquetas que solo existen para lectores de pantalla. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .badge {

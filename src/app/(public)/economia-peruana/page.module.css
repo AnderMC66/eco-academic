@@ -266,6 +266,15 @@
   margin-left: 8px;
 }
 
+.widgetFootnote {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 .adBox {
   background: var(--surface-well);
   border: 1px solid var(--border-soft);

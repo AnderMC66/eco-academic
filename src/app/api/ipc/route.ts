@@ -1,7 +1,18 @@
 import { NextResponse } from 'next/server';
+import { cacheLife } from 'next/cache';
 import { fetchSeriesIPC } from '@/lib/inflacion-desigual/bcrp';
 
-export const revalidate = 43200; // 12h
+/**
+ * Consulta cacheada al BCRP. Con Cache Components el antiguo
+ * `export const revalidate = 43200` ya no es válido: la vigencia se declara
+ * con `cacheLife` dentro del scope `use cache`, y `desde`/`hasta` entran
+ * automáticamente en la clave de caché.
+ */
+async function getSeries(desde: string, hasta: string) {
+  'use cache';
+  cacheLife('days');
+  return fetchSeriesIPC(desde, hasta);
+}
 
 /**
  * GET /api/ipc?desde=2023-1&hasta=2026-6
@@ -14,7 +25,7 @@ export async function GET(request: Request) {
   const hasta = searchParams.get('hasta') ?? defaultHasta();
 
   try {
-    const series = await fetchSeriesIPC(desde, hasta);
+    const series = await getSeries(desde, hasta);
     return NextResponse.json({ desde, hasta, series });
   } catch (err) {
     return NextResponse.json(

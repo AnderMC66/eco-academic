@@ -3,29 +3,126 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui';
 
-const LINKS = [
-  { href: '/', label: 'Inicio' },
-  { href: '/#materias', label: 'Materias' },
-  { href: '/economistas', label: 'Economistas' },
-  { href: '/pensamiento-economico', label: 'Pensamiento' },
-  { href: '/comparador-escuelas', label: 'Comparador' },
-  { href: '/economia-peruana', label: 'Perú' },
-  { href: '/economia-regional', label: 'Regiones' },
-  { href: '/inflacion-desigual', label: 'Inflación' },
-  { href: '/economia-mundial', label: 'Macro Global' },
-  { href: '/simulador-3d', label: 'Simulador' },
-  { href: '/calculadoras', label: 'Calculadoras' },
-  { href: '/recursos', label: 'Recursos' },
+/**
+ * 12 enlaces planos se desbordaban en pantallas medianas y no comunicaban
+ * ninguna jerarquía. Ahora hay 4 entradas de primer nivel; el resto vive en
+ * grupos desplegables que reflejan cómo se usa el sitio: aprender, explorar
+ * datos, practicar.
+ */
+interface NavLink {
+  href: string;
+  label: string;
+}
+
+interface NavGroup {
+  label: string;
+  links: NavLink[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Aprender',
+    links: [
+      { href: '/#materias', label: 'Materias' },
+      { href: '/economistas', label: 'Economistas' },
+      { href: '/pensamiento-economico', label: 'Pensamiento económico' },
+      { href: '/comparador-escuelas', label: 'Comparador de escuelas' },
+    ],
+  },
+  {
+    label: 'Datos',
+    links: [
+      { href: '/economia-peruana', label: 'Economía peruana' },
+      { href: '/economia-regional', label: 'Explorador regional' },
+      { href: '/inflacion-desigual', label: 'Inflación desigual' },
+      { href: '/economia-mundial', label: 'Macro global' },
+    ],
+  },
+  {
+    label: 'Herramientas',
+    links: [
+      { href: '/simulador-3d', label: 'Simulador 3D' },
+      { href: '/simulador-oferta-demanda', label: 'Oferta y demanda' },
+      { href: '/calculadoras', label: 'Calculadoras VAN/TIR' },
+      { href: '/materias/simulador-hipotesis', label: 'Pruebas de hipótesis' },
+    ],
+  },
 ];
+
+const RECURSOS_LINK: NavLink = { href: '/recursos', label: 'Recursos' };
 
 function isActive(pathname: string, href: string): boolean {
   const path = href.split('#')[0];
   if (!path || path === '/') return pathname === '/' && href === '/';
   return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+/** Píldora compartida que sigue al puntero entre entradas del nav. */
+function NavPill() {
+  return (
+    <motion.div
+      layoutId="nav-pill"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        background: 'var(--cyan-a08)',
+        borderRadius: 'var(--radius)',
+        zIndex: -1,
+      }}
+      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+    />
+  );
+}
+
+/**
+ * Grupo desplegable. Se abre con hover y con foco de teclado (`:focus-within`
+ * en CSS), así que no queda inaccesible para quien no usa ratón.
+ */
+function NavDropdown({
+  group,
+  pathname,
+  hovered,
+  onHover,
+}: {
+  group: NavGroup;
+  pathname: string;
+  hovered: boolean;
+  onHover: () => void;
+}) {
+  const groupActive = group.links.some((link) => isActive(pathname, link.href));
+
+  return (
+    <div className="site-nav-group" onMouseEnter={onHover}>
+      <button
+        type="button"
+        className="site-nav-link site-nav-group-trigger"
+        aria-expanded={hovered}
+        data-active={groupActive || undefined}
+        style={{ position: 'relative', padding: '6px 12px', zIndex: 1 }}
+      >
+        {hovered && <NavPill />}
+        {group.label}
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+
+      <div className="site-nav-menu">
+        {group.links.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="site-nav-menu-link"
+            aria-current={isActive(pathname, link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function Nav() {
@@ -60,35 +157,37 @@ export function Nav() {
         </Link>
 
         <div className="site-nav-links" onMouseLeave={() => setHoveredPath(pathname)}>
-          {LINKS.map((link) => {
-            const isHovered = hoveredPath === link.href;
-            const active = isActive(pathname, link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="site-nav-link"
-                onMouseEnter={() => setHoveredPath(link.href)}
-                aria-current={active ? 'page' : undefined}
-                style={{ position: 'relative', padding: '6px 12px', zIndex: 1 }}
-              >
-                {isHovered && (
-                  <motion.div
-                    layoutId="nav-pill"
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'var(--cyan-a08)',
-                      borderRadius: 'var(--radius)',
-                      zIndex: -1,
-                    }}
-                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                  />
-                )}
-                {link.label}
-              </Link>
-            );
-          })}
+          <Link
+            href="/"
+            className="site-nav-link"
+            onMouseEnter={() => setHoveredPath('/')}
+            aria-current={pathname === '/' ? 'page' : undefined}
+            style={{ position: 'relative', padding: '6px 12px', zIndex: 1 }}
+          >
+            {hoveredPath === '/' && <NavPill />}
+            Inicio
+          </Link>
+
+          {NAV_GROUPS.map((group) => (
+            <NavDropdown
+              key={group.label}
+              group={group}
+              pathname={pathname}
+              hovered={hoveredPath === group.label}
+              onHover={() => setHoveredPath(group.label)}
+            />
+          ))}
+
+          <Link
+            href={RECURSOS_LINK.href}
+            className="site-nav-link"
+            onMouseEnter={() => setHoveredPath(RECURSOS_LINK.href)}
+            aria-current={isActive(pathname, RECURSOS_LINK.href) ? 'page' : undefined}
+            style={{ position: 'relative', padding: '6px 12px', zIndex: 1 }}
+          >
+            {hoveredPath === RECURSOS_LINK.href && <NavPill />}
+            {RECURSOS_LINK.label}
+          </Link>
         </div>
 
         <div className="site-nav-cta">
@@ -109,18 +208,44 @@ export function Nav() {
         </button>
       </div>
 
+      {/* En móvil no hay hover: los grupos se listan expandidos, con su título
+          como encabezado, en vez de esconder enlaces tras un desplegable. */}
       <div id="site-nav-mobile" className={`site-nav-mobile${open ? ' open' : ''}`}>
-        {LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="site-nav-link"
-            aria-current={isActive(pathname, link.href) ? 'page' : undefined}
-            onClick={() => setOpen(false)}
-          >
-            {link.label}
-          </Link>
+        <Link
+          href="/"
+          className="site-nav-link"
+          aria-current={pathname === '/' ? 'page' : undefined}
+          onClick={() => setOpen(false)}
+        >
+          Inicio
+        </Link>
+
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="site-nav-mobile-group">
+            <div className="site-nav-mobile-heading">{group.label}</div>
+            {group.links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="site-nav-link"
+                aria-current={isActive(pathname, link.href) ? 'page' : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
         ))}
+
+        <Link
+          href={RECURSOS_LINK.href}
+          className="site-nav-link"
+          aria-current={isActive(pathname, RECURSOS_LINK.href) ? 'page' : undefined}
+          onClick={() => setOpen(false)}
+        >
+          {RECURSOS_LINK.label}
+        </Link>
+
         <div style={{ marginTop: 8 }}>
           <Button href="/simulador-3d" variant="solid" size="sm" onClick={() => setOpen(false)}>
             Simulador 3D
