@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
 import { MarkdownField } from '@/components/dashboard/MarkdownField';
+import { HERRAMIENTAS_OPCIONES } from '@/components/tools/herramientas-meta';
 import { requestJson } from '@/lib/api-client';
 
 export interface TemaFormValues {
@@ -88,9 +89,24 @@ export function TemaForm({ materiaId, temaId, defaultValues = EMPTY }: TemaFormP
       {tieneHerramienta && (
         <div>
           <label className="form-label" htmlFor="herramientaRef">
-            Referencia de la herramienta (ej. &quot;calculadora-pib&quot;, &quot;quiz-macro&quot;)
+            Herramienta interactiva
           </label>
-          <input id="herramientaRef" name="herramientaRef" className="form-input" defaultValue={defaultValues.herramientaRef} />
+          <select
+            id="herramientaRef"
+            name="herramientaRef"
+            className="form-input"
+            defaultValue={defaultValues.herramientaRef || HERRAMIENTAS_OPCIONES[0].id}
+          >
+            {HERRAMIENTAS_OPCIONES.map((op) => (
+              <option key={op.id} value={op.id}>
+                {op.label} ({op.id})
+              </option>
+            ))}
+            {defaultValues.herramientaRef &&
+              !HERRAMIENTAS_OPCIONES.some((op) => op.id === defaultValues.herramientaRef) && (
+                <option value={defaultValues.herramientaRef}>{defaultValues.herramientaRef} (personalizada)</option>
+              )}
+          </select>
         </div>
       )}
 

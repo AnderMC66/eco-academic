@@ -47,14 +47,35 @@ export function ComparadorEscuelas({ escuelas, escenarios }: ComparadorEscuelasP
     return <p style={{ color: 'var(--text-muted)' }}>Todavía no hay escenarios cargados.</p>;
   }
 
+  function moverFoco(e: React.KeyboardEvent<HTMLDivElement>) {
+    const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (dir === 0 || escenarios.length === 0) return;
+    e.preventDefault();
+    const actual = escenarios.findIndex((item) => item.escenario.id === activeId);
+    const siguiente = escenarios[(actual + dir + escenarios.length) % escenarios.length].escenario;
+    setActiveId(siguiente.id);
+    document.getElementById(`escenario-tab-${siguiente.id}`)?.focus();
+  }
+
   return (
     <div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+      <div
+        role="tablist"
+        aria-label="Escenarios económicos"
+        onKeyDown={moverFoco}
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}
+      >
         {escenarios.map(({ escenario }) => {
           const isActive = escenario.id === activeId;
           return (
             <button
               key={escenario.id}
+              id={`escenario-tab-${escenario.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`escenario-panel-${escenario.id}`}
+              tabIndex={isActive ? 0 : -1}
               onClick={() => setActiveId(escenario.id)}
               style={{
                 padding: '10px 18px',
@@ -74,7 +95,7 @@ export function ComparadorEscuelas({ escuelas, escenarios }: ComparadorEscuelasP
       </div>
 
       {activo && (
-        <>
+        <div role="tabpanel" id={`escenario-panel-${activo.escenario.id}`} aria-labelledby={`escenario-tab-${activo.escenario.id}`}>
           <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>{activo.escenario.descripcion}</p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
@@ -120,7 +141,7 @@ export function ComparadorEscuelas({ escuelas, escenarios }: ComparadorEscuelasP
               );
             })}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

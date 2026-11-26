@@ -7,6 +7,7 @@ const GITHUB_REPO = 'https://github.com/AnderMC66/eco-academic';
 const HERRAMIENTAS = [
   { href: '/simulador-3d', label: 'Simulador 3D' },
   { href: '/simulador-oferta-demanda', label: 'Oferta y Demanda' },
+  { href: '/simulador-keynesiano', label: 'Multiplicador Keynesiano' },
   { href: '/calculadoras', label: 'Calculadoras VAN/TIR/WACC' },
   { href: '/economia-mundial', label: 'Panel de Datos' },
   { href: '/inflacion-desigual', label: 'Mapa de Inflación Desigual' },

@@ -2,6 +2,16 @@
 // desigual. El transporte HTTP y el saneado del JSON viven en
 // `@/lib/bcrp/client` (compartidos con el cron de indicadores).
 import { fetchSerieBcrp } from '@/lib/bcrp/client';
+import type { RubroKey, SeriesBcrpResult } from './series';
+
+export {
+  inflacionAcumulada,
+  inflacionInteranual,
+  toIndiceAcumulado,
+  type RubroKey,
+  type SerieMensual,
+  type SeriesBcrpResult,
+} from './series';
 
 // Códigos de series IPC Lima Metropolitana (variación % mensual), verificados contra la API real.
 export const BCRP_SERIES = {
@@ -10,21 +20,7 @@ export const BCRP_SERIES = {
   sinAlimentosBebidas: 'PN01314PM',
   alquileres: 'PN01305PM',
   transportes: 'PN01310PM',
-} as const;
-
-export type RubroKey = keyof typeof BCRP_SERIES;
-
-export interface SerieMensual {
-  periodo: string; // "YYYY-MM"
-  varPorcentual: number;
-}
-
-export interface SeriesBcrpResult {
-  rubro: RubroKey;
-  codigo: string;
-  nombre: string;
-  datos: SerieMensual[];
-}
+} as const satisfies Record<RubroKey, string>;
 
 const MESES: Record<string, string> = {
   Ene: '01', Feb: '02', Mar: '03', Abr: '04', May: '05', Jun: '06',
@@ -73,25 +69,4 @@ export async function fetchSeriesIPC(
   );
 
   return resultados;
-}
-
-/** Compone el índice acumulado (base 100 al primer periodo) a partir de variaciones % mensuales. */
-export function toIndiceAcumulado(datos: SerieMensual[]): { periodo: string; indice: number }[] {
-  let indice = 100;
-  return datos.map((d) => {
-    indice = indice * (1 + d.varPorcentual / 100);
-    return { periodo: d.periodo, indice };
-  });
-}
-
-/** Inflación acumulada % entre el primer y último periodo de una serie de variaciones mensuales. */
-export function inflacionAcumulada(datos: SerieMensual[]): number {
-  const factor = datos.reduce((acc, d) => acc * (1 + d.varPorcentual / 100), 1);
-  return (factor - 1) * 100;
-}
-
-/** Inflación interanual (12 meses) a partir de las últimas variaciones mensuales disponibles. */
-export function inflacionInteranual(datos: SerieMensual[]): number {
-  const ultimos12 = datos.slice(-12);
-  return inflacionAcumulada(ultimos12);
 }

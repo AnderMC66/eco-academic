@@ -108,3 +108,17 @@ test('el 404 de una materia inexistente conserva el nav y queda fuera del índic
   await expect(page.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Economistas', exact: true }).first()).toBeVisible();
 });
+
+test('los escenarios de /comparador-escuelas forman un tablist accesible', async ({ page }) => {
+  await page.goto('/comparador-escuelas');
+  const tablist = page.getByRole('tablist', { name: 'Escenarios económicos' });
+  const tabs = tablist.getByRole('tab');
+  if ((await tabs.count()) < 2) {
+    test.skip(true, 'Se requieren al menos 2 escenarios en la base.');
+  }
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+  await tabs.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toBeVisible();
+});

@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { GlobalSearch } from './GlobalSearch';
+import type { SearchEntry } from '@/lib/search-index';
 
 /**
  * 12 enlaces planos se desbordaban en pantallas medianas y no comunicaban
@@ -47,6 +49,7 @@ const NAV_GROUPS: NavGroup[] = [
     links: [
       { href: '/simulador-3d', label: 'Simulador 3D' },
       { href: '/simulador-oferta-demanda', label: 'Oferta y demanda' },
+      { href: '/simulador-keynesiano', label: 'Multiplicador keynesiano' },
       { href: '/calculadoras', label: 'Calculadoras VAN/TIR' },
       { href: '/materias/simulador-hipotesis', label: 'Pruebas de hipótesis' },
     ],
@@ -153,7 +156,7 @@ function NavDropdown({
   );
 }
 
-export function Nav() {
+export function Nav({ searchEntries = [] }: { searchEntries?: SearchEntry[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [hoveredPath, setHoveredPath] = useState(pathname);
@@ -223,7 +226,8 @@ export function Nav() {
           </Link>
         </div>
 
-        <div className="site-nav-cta">
+        <div className="site-nav-cta" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {searchEntries.length > 0 && <GlobalSearch entries={searchEntries} />}
           <Button href="/simulador-3d" variant="solid" size="sm">
             Simulador 3D
           </Button>

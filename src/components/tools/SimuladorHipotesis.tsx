@@ -163,7 +163,7 @@ export function SimuladorHipotesis() {
   };
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: 24 }}>
+    <div className="hipotesis-grid">
       <div>
         <label style={labelStyle}>Distribución</label>
         <select style={inputStyle} value={dist} onChange={(e) => setDist(e.target.value as Distribucion)}>
@@ -235,7 +235,7 @@ export function SimuladorHipotesis() {
           <Line data={chartData} options={chartOptions} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 24 }}>
+        <div className="hipotesis-meta-grid">
           <div
             style={{
               fontFamily: 'var(--font-mono)',

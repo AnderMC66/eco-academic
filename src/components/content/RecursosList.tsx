@@ -39,28 +39,38 @@ export function RecursosList({ grupos }: { grupos: CategoriaConRecursosViewModel
       .filter((g) => g.recursos.length > 0);
   }, [grupos, filtro, busqueda]);
 
+  const totalRecursos = useMemo(
+    () => gruposFiltrados.reduce((acc, g) => acc + g.recursos.length, 0),
+    [gruposFiltrados],
+  );
+
   return (
     <div>
       <div style={{ maxWidth: 480, margin: '0 auto 20px' }}>
+        <label htmlFor="buscar-recurso" className="sr-only">
+          Buscar recurso
+        </label>
         <input
+          id="buscar-recurso"
           type="search"
+          className="field-input"
           placeholder="Buscar recurso (ej. BCRP, citas, econometría...)"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          style={{
-            width: '100%',
-            padding: '12px 16px',
-            borderRadius: 'var(--radius)',
-            border: '1px solid var(--border-hairline)',
-            background: 'var(--surface-card)',
-            color: 'var(--text-primary)',
-            fontSize: 14,
-          }}
         />
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginBottom: 32 }}>
-        <Button size="sm" variant={filtro === 'todas' ? 'solid' : 'outline'} onClick={() => setFiltro('todas')}>
+      <div
+        role="group"
+        aria-label="Filtrar recursos por categoría"
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginBottom: 16 }}
+      >
+        <Button
+          size="sm"
+          variant={filtro === 'todas' ? 'solid' : 'outline'}
+          aria-pressed={filtro === 'todas'}
+          onClick={() => setFiltro('todas')}
+        >
           Todas
         </Button>
         {grupos.map((g) => (
@@ -68,12 +78,17 @@ export function RecursosList({ grupos }: { grupos: CategoriaConRecursosViewModel
             key={g.slug}
             size="sm"
             variant={filtro === g.slug ? 'solid' : 'outline'}
+            aria-pressed={filtro === g.slug}
             onClick={() => setFiltro(g.slug)}
           >
             {g.nombre}
           </Button>
         ))}
       </div>
+
+      <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', marginBottom: 24 }} aria-live="polite">
+        {totalRecursos} {totalRecursos === 1 ? 'recurso' : 'recursos'}
+      </p>
 
       {gruposFiltrados.length === 0 && (
         <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '24px 0' }}>

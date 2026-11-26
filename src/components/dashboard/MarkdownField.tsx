@@ -23,7 +23,7 @@ export function MarkdownField({ name, label, defaultValue = '', required, rows =
       <label htmlFor={name} style={{ fontSize: 12, color: 'var(--text-muted)' }}>
         {label}
       </label>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div className="markdown-field-grid">
         <textarea
           id={name}
           name={name}

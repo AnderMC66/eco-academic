@@ -26,7 +26,7 @@
   margin: 0 auto;
 }
 
-.mapContainer {
+.explorerShell {
   display: grid;
   grid-template-columns: 1fr;
   gap: 32px;
@@ -34,13 +34,111 @@
 }
 
 @media (min-width: 1024px) {
-  .mapContainer {
-    grid-template-columns: 1fr 350px;
+  .explorerShell {
+    grid-template-columns: 1fr 370px;
   }
 }
 
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.mapPanel {
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.mapHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.metricToggle {
+  display: inline-flex;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.metricBtn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.metricBtnActive {
+  background: var(--brand);
+  color: var(--brand-foreground);
+  font-weight: 700;
+}
+
+.mapTooltip {
+  pointer-events: none;
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-card);
+  padding: 8px 12px;
+  box-shadow: var(--shadow-float);
+}
+
+.sortButton {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  color: var(--brand);
+}
+
+.compareBox {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--surface-well);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.compareRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+.compareRow span:last-child {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
 .card {
-  background: var(--surface-raised);
+  background: var(--surface-card);
   border: 1px solid var(--border-soft);
   border-radius: 16px;
   padding: 32px;

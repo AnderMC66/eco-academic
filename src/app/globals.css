@@ -552,6 +552,34 @@ textarea.form-input {
   }
 }
 
+/* ── Grids responsivos adicionales ── */
+.hipotesis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 24px;
+}
+
+.hipotesis-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.markdown-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .hipotesis-grid,
+  .hipotesis-meta-grid,
+  .markdown-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ── Sidebar del dashboard ── */
 .sidebar-link {
   display: block;

@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getEconomistaSlugsParaPrerender, getEconomistaBySlug } from '@/lib/content';
 import { etiquetaEscuela } from '@/lib/escuelas';
 import { Card, MicroLabel, Tag, Button } from '@/components/ui';
 import { MarkdownRenderer } from '@/components/content/MarkdownRenderer';
-import { getIcon } from '@/lib/icon-map';
+import { EconomistAvatar } from '@/components/content/EconomistAvatar';
 import { SITE_URL } from '@/lib/site';
-
-const UserIcon = getIcon('user');
 
 interface EconomistaPageParams {
   params: Promise<{ slug: string }>;
@@ -101,33 +98,7 @@ export default async function EconomistaPage({ params }: EconomistaPageParams) {
 
       <article>
         <header style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          <div
-            style={{
-              width: 128,
-              height: 128,
-              flexShrink: 0,
-              borderRadius: 'var(--radius)',
-              overflow: 'hidden',
-              background: 'var(--surface-well)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {economista.fotoUrl ? (
-              <Image
-                src={economista.fotoUrl}
-                alt={`Retrato de ${economista.nombre}`}
-                width={128}
-                height={128}
-                sizes="128px"
-                priority
-                style={{ objectFit: 'cover', width: '100%', height: '100%' }}
-              />
-            ) : (
-              <UserIcon size={44} color="var(--text-muted)" aria-hidden="true" />
-            )}
-          </div>
+          <EconomistAvatar src={economista.fotoUrl} alt={`Retrato de ${economista.nombre}`} size={128} priority />
 
           <div style={{ flex: 1, minWidth: 260 }}>
             <MicroLabel>Economista</MicroLabel>

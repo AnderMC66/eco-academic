@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { Card, Button } from '@/components/ui';
+import { MarkdownRenderer } from './MarkdownRenderer';
 
 interface FiguraViewModel {
   nombre: string;
@@ -35,18 +36,27 @@ export function TimelinePensamiento({ eventos }: { eventos: EventoPensamientoVie
 
   return (
     <div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginBottom: 40 }}>
+      <div
+        role="group"
+        aria-label="Filtrar eventos por corriente económica"
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginBottom: 16 }}
+      >
         {FILTROS.map((f) => (
           <Button
             key={f.value}
             size="sm"
             variant={filtro === f.value ? 'solid' : 'outline'}
+            aria-pressed={filtro === f.value}
             onClick={() => setFiltro(f.value)}
           >
             {f.label}
           </Button>
         ))}
       </div>
+
+      <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', marginBottom: 28 }} aria-live="polite">
+        {visibles.length} {visibles.length === 1 ? 'hito' : 'hitos'}
+      </p>
 
       <div className="tl-wrap">
         {visibles.map((evento, i) => {
@@ -71,9 +81,9 @@ export function TimelinePensamiento({ eventos }: { eventos: EventoPensamientoVie
                 <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-xl)', marginBottom: 10 }}>
                   {evento.titulo}
                 </h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.7, marginBottom: 14 }}>
-                  {evento.cuerpoMd}
-                </p>
+                <div style={{ marginBottom: 14 }}>
+                  <MarkdownRenderer>{evento.cuerpoMd}</MarkdownRenderer>
+                </div>
                 {evento.cita && (
                   <div
                     style={{

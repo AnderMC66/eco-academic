@@ -1,5 +1,5 @@
-import type { RubroKey, SerieMensual } from './bcrp';
-import { inflacionAcumulada, inflacionInteranual } from './bcrp';
+import type { RubroKey, SerieMensual } from './series';
+import { inflacionAcumulada, inflacionInteranual } from './series';
 
 /** Rubros de gasto de la canasta ponderada (agregación usada para cruzar con ENAHO). */
 export type RubroGasto = 'alimentos' | 'vivienda' | 'transporte' | 'otros';

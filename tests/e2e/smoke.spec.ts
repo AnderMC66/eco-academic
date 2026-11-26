@@ -12,6 +12,7 @@ const PUBLIC_ROUTES = [
   '/calculadoras',
   '/simulador-3d',
   '/simulador-oferta-demanda',
+  '/simulador-keynesiano',
   '/materias/simulador-hipotesis',
   '/materias/macroeconomia',
   '/inflacion-desigual',
@@ -133,4 +134,14 @@ test('una ruta inexistente muestra la página 404', async ({ page }) => {
 test('el footer enlaza al explorador regional', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('footer a[href="/economia-regional"]')).toBeVisible();
+});
+
+test('el buscador rápido se abre y navega al multiplicador keynesiano', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Buscar en el sitio (Ctrl+K)' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Buscador rápido' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('searchbox').fill('Keynesiano');
+  await dialog.getByRole('option', { name: /Multiplicador Keynesiano/ }).click();
+  await expect(page).toHaveURL(/\/simulador-keynesiano$/);
 });

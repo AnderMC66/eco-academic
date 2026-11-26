@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Card, MicroLabel, Tag, Button } from '@/components/ui';
 import { MarkdownRenderer } from './MarkdownRenderer';
-import { getIcon } from '@/lib/icon-map';
+import { EconomistAvatar } from './EconomistAvatar';
 import { etiquetaEscuela } from '@/lib/escuelas';
 
 export interface EconomistaViewModel {
@@ -22,8 +21,6 @@ export interface EconomistaViewModel {
   aportes: string[];
   obras: string[];
 }
-
-const UserIcon = getIcon('user');
 
 function rangoAnios(nacimiento?: number | null, fallecimiento?: number | null) {
   if (!nacimiento) return null;
@@ -104,32 +101,7 @@ export function EconomistasList({ economistas }: { economistas: EconomistaViewMo
             <section key={economista.slug} id={economista.slug}>
               <Card cornerAccent>
                 <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-                  <div
-                    style={{
-                      width: 96,
-                      height: 96,
-                      flexShrink: 0,
-                      borderRadius: 'var(--radius)',
-                      overflow: 'hidden',
-                      background: 'var(--surface-well)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {economista.fotoUrl ? (
-                      <Image
-                        src={economista.fotoUrl}
-                        alt={`Retrato de ${economista.nombre}`}
-                        width={96}
-                        height={96}
-                        sizes="96px"
-                        style={{ objectFit: 'cover', width: '100%', height: '100%' }}
-                      />
-                    ) : (
-                      <UserIcon size={32} color="var(--text-muted)" aria-hidden="true" />
-                    )}
-                  </div>
+                  <EconomistAvatar src={economista.fotoUrl} alt={`Retrato de ${economista.nombre}`} size={96} />
 
                   <div style={{ flex: 1, minWidth: 240 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

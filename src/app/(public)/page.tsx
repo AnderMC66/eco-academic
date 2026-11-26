@@ -10,6 +10,7 @@ const HERRAMIENTAS = [
   { href: '/calculadoras', nombre: 'Calculadoras financieras', icon: 'calculator' },
   { href: '/simulador-3d', nombre: 'Simulador 3D', icon: 'cpu' },
   { href: '/simulador-oferta-demanda', nombre: 'Oferta y Demanda', icon: 'trending-up' },
+  { href: '/simulador-keynesiano', nombre: 'Multiplicador Keynesiano', icon: 'layers' },
   { href: '/materias/simulador-hipotesis', nombre: 'Pruebas de Hipótesis', icon: 'flask-conical' },
 ];
 

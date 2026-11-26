@@ -19,6 +19,7 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   { path: '/calculadoras', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/simulador-3d', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/simulador-oferta-demanda', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/simulador-keynesiano', changeFrequency: 'monthly', priority: 0.6 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
