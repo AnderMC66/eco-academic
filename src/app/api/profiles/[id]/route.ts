@@ -28,7 +28,39 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: `rol debe ser uno de: ${ROLES.join(', ')}` }, { status: 400 });
   }
 
+  // Un admin podía degradarse a sí mismo a 'lector' y perder el acceso al
+  // panel en el acto, sin forma de revertirlo desde la interfaz.
+  if (id === user.id && body.rol !== 'admin') {
+    return NextResponse.json(
+      { error: 'No puedes quitarte tu propio rol de admin. Pídeselo a otro administrador.' },
+      { status: 409 },
+    );
+  }
+
   const supabase = CreateServerSupabaseClient();
+
+  // Degradar al último admin dejaba el panel cerrado de forma permanente: la
+  // app no expone ningún camino para volver a conceder el rol 'admin', así
+  // que recuperarlo exigía entrar a la base de datos a mano.
+  if (body.rol !== 'admin') {
+    const { data: admins, error: adminsError } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('rol', 'admin');
+
+    if (adminsError) {
+      return InternalError('/api/profiles/[id] (conteo de admins)', adminsError.message);
+    }
+
+    const esAdminActual = admins?.some((a) => a.id === id) ?? false;
+    if (esAdminActual && (admins?.length ?? 0) <= 1) {
+      return NextResponse.json(
+        { error: 'Es el único administrador: nombra a otro antes de quitarle el rol.' },
+        { status: 409 },
+      );
+    }
+  }
+
   const { data, error } = await supabase
     .from('profiles')
     .update({ rol: body.rol })

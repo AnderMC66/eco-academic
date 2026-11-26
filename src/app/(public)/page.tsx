@@ -1,58 +1,171 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { getMaterias, getEconomistas, getIndicadores } from '@/lib/content';
+import { getMacroTrimestralPeru, type MacroTrimestral, type PuntoTrimestral } from '@/lib/macro-peru';
 import { Card, StatBlock, Button, MicroLabel, Tag, FadeIn } from '@/components/ui';
 import { getIcon } from '@/lib/icon-map';
 import styles from './page.module.css';
 
 const HERRAMIENTAS = [
-  { href: '/calculadoras', nombre: 'Calculadora VAN/TIR/WACC', icon: 'calculator' },
+  { href: '/calculadoras', nombre: 'Calculadoras financieras', icon: 'calculator' },
   { href: '/simulador-3d', nombre: 'Simulador 3D', icon: 'cpu' },
   { href: '/simulador-oferta-demanda', nombre: 'Oferta y Demanda', icon: 'trending-up' },
   { href: '/materias/simulador-hipotesis', nombre: 'Pruebas de Hipótesis', icon: 'flask-conical' },
 ];
 
-// PBI e inflación trimestral del Perú (Q1 2023 – Q4 2024). Serie de
-// referencia del hero, tal como en el sitio anterior — no viene de Supabase.
-const GDP_TRIMESTRAL = [
-  { q: 'Q1 23', pbi: 1.2, inf: 8.8 },
-  { q: 'Q2 23', pbi: 0.7, inf: 8.1 },
-  { q: 'Q3 23', pbi: -0.6, inf: 6.4 },
-  { q: 'Q4 23', pbi: -0.4, inf: 4.2 },
-  { q: 'Q1 24', pbi: 1.8, inf: 3.1 },
-  { q: 'Q2 24', pbi: 3.1, inf: 2.8 },
-  { q: 'Q3 24', pbi: 3.6, inf: 2.5 },
-  { q: 'Q4 24', pbi: 3.9, inf: 2.4 },
-];
-
-function buildMiniChartGeometry(data: typeof GDP_TRIMESTRAL) {
+/**
+ * Geometría del mini-gráfico de portada. La inflación puede venir con huecos
+ * al final (el mes de cierre del último trimestre aún no se publica), así que
+ * cada serie se dibuja solo sobre los puntos que sí tienen valor.
+ */
+function buildMiniChartGeometry(data: PuntoTrimestral[]) {
   const width = 320;
   const height = 170;
   const pad = { l: 26, r: 6, t: 8, b: 20 };
-  const xs = data.map((_, i) => pad.l + (i * (width - pad.l - pad.r)) / (data.length - 1));
-  const all = data.flatMap((d) => [d.pbi, d.inf]);
+  const paso = data.length > 1 ? (width - pad.l - pad.r) / (data.length - 1) : 0;
+  const xs = data.map((_, i) => pad.l + i * paso);
+
+  const all = data.flatMap((d) => (d.inf === null ? [d.pbi] : [d.pbi, d.inf]));
   const min = Math.min(...all);
   const max = Math.max(...all);
-  const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * (height - pad.t - pad.b);
-  const line = (key: 'pbi' | 'inf') => data.map((d, i) => `${i ? 'L' : 'M'}${xs[i]},${y(d[key])}`).join(' ');
-  const area = (key: 'pbi' | 'inf') =>
-    `${line(key)} L${xs[xs.length - 1]},${height - pad.b} L${xs[0]},${height - pad.b} Z`;
+  // Serie plana: sin rango, (v - min) / 0 sería NaN y el path saldría vacío.
+  const span = max - min || 1;
+  const y = (v: number) => pad.t + (1 - (v - min) / span) * (height - pad.t - pad.b);
+
+  const puntos = (key: 'pbi' | 'inf') =>
+    data
+      .map((d, i) => ({ x: xs[i], v: d[key] }))
+      .filter((p): p is { x: number; v: number } => p.v !== null);
+
+  const line = (key: 'pbi' | 'inf') =>
+    puntos(key)
+      .map((p, i) => `${i ? 'L' : 'M'}${p.x},${y(p.v)}`)
+      .join(' ');
+
+  const area = (key: 'pbi' | 'inf') => {
+    const ps = puntos(key);
+    if (ps.length === 0) return '';
+    return `${line(key)} L${ps[ps.length - 1].x},${height - pad.b} L${ps[0].x},${height - pad.b} Z`;
+  };
+
   return { width, height, pad, xs, line, area };
 }
 
+/**
+ * Tarjeta del gráfico macro de portada. Devuelve null cuando el BCRP no
+ * respondió: antes que enseñar un gráfico vacío bajo una insignia "BCRP DATA",
+ * la portada se renderiza sin él.
+ */
+function HeroMacroChart({ macro }: { macro: MacroTrimestral }) {
+  const { puntos, ultimo } = macro;
+  if (!ultimo || puntos.length < 2) return null;
+
+  const geo = buildMiniChartGeometry(puntos);
+
+  return (
+      <Card cornerAccent padding={28} className={styles.chartCard} hover>
+        <div className={styles.chartHeader}>
+          <div>
+            <div className={styles.chartTitle}>
+              Perú · PBI &amp; Inflación trimestral
+            </div>
+            <div className={styles.chartValue}>
+              {ultimo.pbi > 0 ? '+' : ''}{ultimo.pbi.toFixed(1)}%{' '}
+              <span className={styles.chartTrend}>
+                {/* La flecha estaba fija en ▲: un trimestre en contracción se
+                    anunciaba con flecha al alza y una cifra negativa al lado. */}
+                {ultimo.pbi >= 0 ? '▲' : '▼'} PBI {ultimo.q}
+              </span>
+            </div>
+          </div>
+          <div className={styles.badge}>
+            BCRP DATA
+          </div>
+        </div>
+
+        <div className={styles.chartSvgWrapper}>
+          <svg
+            viewBox={`0 0 ${geo.width} ${geo.height}`}
+            width="100%"
+            height="100%"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label={`Evolución trimestral del PBI y la inflación del Perú, de ${puntos[0].q} a ${ultimo.q}`}
+          >
+            <defs>
+              <linearGradient id="pbiG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#00C8E8" stopOpacity={0.28} />
+                <stop offset="95%" stopColor="#00C8E8" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient id="infG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#F0A500" stopOpacity={0.18} />
+                <stop offset="95%" stopColor="#F0A500" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            {[0.25, 0.5, 0.75].map((t) => {
+              const gy = geo.pad.t + t * (geo.height - geo.pad.t - geo.pad.b);
+              return (
+                <line
+                  key={t}
+                  x1={geo.pad.l}
+                  x2={geo.width - geo.pad.r}
+                  y1={gy}
+                  y2={gy}
+                  stroke="rgba(255,255,255,0.04)"
+                  strokeDasharray="3 3"
+                />
+              );
+            })}
+            <path className="animate-fade-area" d={geo.area('pbi')} fill="url(#pbiG)" />
+            <path className="animate-fade-area" d={geo.area('inf')} fill="url(#infG)" />
+            <path className="animate-draw" d={geo.line('inf')} fill="none" stroke="#F0A500" strokeWidth={1.5} />
+            <path className="animate-draw" d={geo.line('pbi')} fill="none" stroke="#00C8E8" strokeWidth={2} />
+            {puntos.map((d, i) => (
+              <text
+                key={d.q}
+                x={geo.xs[i]}
+                y={geo.height - 6}
+                fill="#5B7A9A"
+                fontSize={7}
+                fontFamily="var(--font-mono)"
+                textAnchor="middle"
+              >
+                {d.q}
+              </text>
+            ))}
+          </svg>
+        </div>
+
+        <div className={styles.chartLegend}>
+          <div className={styles.legendItem}>
+            <svg width="20" height="8">
+              <line x1="0" y1="4" x2="20" y2="4" stroke="#00C8E8" strokeWidth={1.5} />
+            </svg>
+            PBI (%)
+          </div>
+          <div className={styles.legendItem}>
+            <svg width="20" height="8">
+              <line x1="0" y1="4" x2="20" y2="4" stroke="#F0A500" strokeWidth={1.5} strokeDasharray="5 3" />
+            </svg>
+            Inflación (%)
+          </div>
+        </div>
+      </Card>
+  );
+}
+
 export default async function Home() {
-  const [materias, todosEconomistas, todosIndicadores] = await Promise.all([
+  const [materias, todosEconomistas, todosIndicadores, macro] = await Promise.all([
     getMaterias(),
     getEconomistas(),
     getIndicadores('dashboard'),
+    getMacroTrimestralPeru(),
   ]);
 
   const economistas = todosEconomistas.slice(0, 3);
   const indicadores = todosIndicadores.slice(0, 4);
   const penUsd = todosIndicadores.find((i) => i.simbolo === 'PEN/USD');
   const tasaRef = todosIndicadores.find((i) => i.simbolo === 'BCRP-TASA-REF');
-  const chart = buildMiniChartGeometry(GDP_TRIMESTRAL);
-  const ultimoTrimestre = GDP_TRIMESTRAL[GDP_TRIMESTRAL.length - 1];
 
   return (
     <main>
@@ -80,92 +193,7 @@ export default async function Home() {
         </FadeIn>
 
         <FadeIn delay={0.3} direction="left" className={styles.chartContainer}>
-          <Card cornerAccent padding={28} className={styles.chartCard} hover>
-            <div className={styles.chartHeader}>
-              <div>
-                <div className={styles.chartTitle}>
-                  Perú · PBI &amp; Inflación trimestral
-                </div>
-                <div className={styles.chartValue}>
-                  {ultimoTrimestre.pbi > 0 ? '+' : ''}{ultimoTrimestre.pbi}%{' '}
-                  <span className={styles.chartTrend}>
-                    ▲ PBI {ultimoTrimestre.q}
-                  </span>
-                </div>
-              </div>
-              <div className={styles.badge}>
-                BCRP DATA
-              </div>
-            </div>
-
-            <div className={styles.chartSvgWrapper}>
-              <svg
-                viewBox={`0 0 ${chart.width} ${chart.height}`}
-                width="100%"
-                height="100%"
-                preserveAspectRatio="none"
-                role="img"
-                aria-label={`Evolución trimestral del PBI y la inflación del Perú, de ${GDP_TRIMESTRAL[0].q} a ${ultimoTrimestre.q}`}
-              >
-                <defs>
-                  <linearGradient id="pbiG" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00C8E8" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#00C8E8" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="infG" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F0A500" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#F0A500" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                {[0.25, 0.5, 0.75].map((t) => {
-                  const gy = chart.pad.t + t * (chart.height - chart.pad.t - chart.pad.b);
-                  return (
-                    <line
-                      key={t}
-                      x1={chart.pad.l}
-                      x2={chart.width - chart.pad.r}
-                      y1={gy}
-                      y2={gy}
-                      stroke="rgba(255,255,255,0.04)"
-                      strokeDasharray="3 3"
-                    />
-                  );
-                })}
-                <path className="animate-fade-area" d={chart.area('pbi')} fill="url(#pbiG)" />
-                <path className="animate-fade-area" d={chart.area('inf')} fill="url(#infG)" />
-                <path className="animate-draw" d={chart.line('inf')} fill="none" stroke="#F0A500" strokeWidth={1.5} />
-                <path className="animate-draw" d={chart.line('pbi')} fill="none" stroke="#00C8E8" strokeWidth={2} />
-                {GDP_TRIMESTRAL.map((d, i) => (
-                  <text
-                    key={d.q}
-                    x={chart.xs[i]}
-                    y={chart.height - 6}
-                    fill="#5B7A9A"
-                    fontSize={7}
-                    fontFamily="var(--font-mono)"
-                    textAnchor="middle"
-                  >
-                    {d.q}
-                  </text>
-                ))}
-              </svg>
-            </div>
-
-            <div className={styles.chartLegend}>
-              <div className={styles.legendItem}>
-                <svg width="20" height="8">
-                  <line x1="0" y1="4" x2="20" y2="4" stroke="#00C8E8" strokeWidth={1.5} />
-                </svg>
-                PBI (%)
-              </div>
-              <div className={styles.legendItem}>
-                <svg width="20" height="8">
-                  <line x1="0" y1="4" x2="20" y2="4" stroke="#F0A500" strokeWidth={1.5} strokeDasharray="5 3" />
-                </svg>
-                Inflación (%)
-              </div>
-            </div>
-          </Card>
+          <HeroMacroChart macro={macro} />
 
           <FadeIn delay={0.5}>
             {penUsd && (

@@ -1,17 +1,13 @@
 import Link from 'next/link';
+import { getMaterias } from '@/lib/content';
 
-const MATERIAS = [
-  { href: '/materias/macroeconomia', label: 'Macroeconomía' },
-  { href: '/materias/microeconomia', label: 'Microeconomía' },
-  { href: '/materias/estadistica', label: 'Estadística' },
-  { href: '/materias/matematicas', label: 'Matemáticas' },
-  { href: '/materias/economia-politica', label: 'Economía Política' },
-];
+const GITHUB_USUARIO = 'https://github.com/AnderMC66';
+const GITHUB_REPO = 'https://github.com/AnderMC66/eco-academic';
 
 const HERRAMIENTAS = [
   { href: '/simulador-3d', label: 'Simulador 3D' },
   { href: '/simulador-oferta-demanda', label: 'Oferta y Demanda' },
-  { href: '/calculadoras', label: 'Calculadora VAN/TIR' },
+  { href: '/calculadoras', label: 'Calculadoras VAN/TIR/WACC' },
   { href: '/economia-mundial', label: 'Panel de Datos' },
   { href: '/inflacion-desigual', label: 'Mapa de Inflación Desigual' },
   { href: '/materias/simulador-hipotesis', label: 'Hipótesis' },
@@ -52,7 +48,16 @@ function FootColumn({ title, links }: { title: string; links: { href: string; la
   );
 }
 
-export function Footer() {
+/**
+ * La lista de materias estaba fija en 5 entradas. Al añadirse cuatro materias
+ * nuevas a la base (economía conductual, finanzas públicas, dinero y banca,
+ * comercio internacional), el pie dejó de reflejar el sitio: el sitemap sí las
+ * recogía, pero desde el pie no había forma de llegar a ellas.
+ */
+export async function Footer() {
+  const materias = await getMaterias();
+  const enlacesMaterias = materias.map((m) => ({ href: `/materias/${m.slug}`, label: m.nombre }));
+
   return (
     <footer style={{ borderTop: '1px solid var(--border-hairline)', marginTop: 'var(--space-24)' }}>
       <div style={{ maxWidth: 'var(--container-max)', margin: '0 auto', padding: 'var(--space-16) 24px' }}>
@@ -91,7 +96,7 @@ export function Footer() {
               economistas.
             </p>
           </div>
-          <FootColumn title="MATERIAS" links={MATERIAS} />
+          <FootColumn title="MATERIAS" links={enlacesMaterias} />
           <FootColumn title="CONTENIDO" links={CONTENIDO} />
           <FootColumn title="HERRAMIENTAS" links={HERRAMIENTAS} />
         </div>
@@ -111,12 +116,14 @@ export function Footer() {
         >
           <span>
             © 2026 EconoAcadémica · Perú · Creado por{' '}
-            <a href="https://github.com/rodrigocapiz67-tech" style={{ color: 'var(--text-muted)' }}>
+            <a href={GITHUB_USUARIO} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-muted)' }}>
               RACAPIA.MM
             </a>
           </span>
           <div style={{ display: 'flex', gap: 16 }}>
-            <a href="https://github.com/rodrigocapiz67-tech/eco-academic">GitHub</a>
+            <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
           </div>
         </div>
       </div>

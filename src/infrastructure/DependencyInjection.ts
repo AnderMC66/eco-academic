@@ -10,7 +10,6 @@ import type {
   IEscenarioRespuestaRepository,
   ICategoriaRecursoRepository,
   IRecursoRepository,
-  IConfigRepository,
 } from '@/domain/interfaces';
 import { SupabaseMateriaRepository } from './persistence/SupabaseMateriaRepository';
 import { SupabaseTemaRepository } from './persistence/SupabaseTemaRepository';
@@ -23,7 +22,6 @@ import { SupabaseEscenarioRepository } from './persistence/SupabaseEscenarioRepo
 import { SupabaseEscenarioRespuestaRepository } from './persistence/SupabaseEscenarioRespuestaRepository';
 import { SupabaseCategoriaRecursoRepository } from './persistence/SupabaseCategoriaRecursoRepository';
 import { SupabaseRecursoRepository } from './persistence/SupabaseRecursoRepository';
-import { SupabaseConfigRepository } from './persistence/SupabaseConfigRepository';
 
 export interface IServiceProvider {
   materiaRepository: IMateriaRepository;
@@ -37,7 +35,6 @@ export interface IServiceProvider {
   escenarioRespuestaRepository: IEscenarioRespuestaRepository;
   categoriaRecursoRepository: ICategoriaRecursoRepository;
   recursoRepository: IRecursoRepository;
-  configRepository: IConfigRepository;
 }
 
 let serviceProvider: IServiceProvider | null = null;
@@ -56,7 +53,6 @@ export function GetServiceProvider(): IServiceProvider {
       escenarioRespuestaRepository: new SupabaseEscenarioRespuestaRepository(),
       categoriaRecursoRepository: new SupabaseCategoriaRecursoRepository(),
       recursoRepository: new SupabaseRecursoRepository(),
-      configRepository: new SupabaseConfigRepository(),
     };
   }
   return serviceProvider;

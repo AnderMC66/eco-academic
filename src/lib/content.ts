@@ -364,7 +364,6 @@ export async function getEscenariosConRespuestas(): Promise<EscenarioConRespuest
   const sp = GetServiceProvider();
   const result = await new GetEscenariosConRespuestasHandler(
     sp.escenarioRepository,
-    sp.escuelaRepository,
     sp.escenarioRespuestaRepository,
   ).Handle();
   if (result.isFailure) return [];

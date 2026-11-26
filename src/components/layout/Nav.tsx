@@ -79,29 +79,56 @@ function NavPill() {
 }
 
 /**
- * Grupo desplegable. Se abre con hover y con foco de teclado (`:focus-within`
- * en CSS), así que no queda inaccesible para quien no usa ratón.
+ * Grupo desplegable. Se abre con hover, con foco de teclado (`:focus-within`
+ * en CSS) y al activar el disparador con clic/Enter/Espacio.
+ *
+ * Ese último caso faltaba: el <button> publicaba `aria-expanded` pero no tenía
+ * onClick, así que pulsarlo no hacía nada y el estado anunciado reflejaba el
+ * hover del ratón, no el del menú. Quien navega con teclado o lector de
+ * pantalla se encontraba con un botón que decía abrirse y no se abría.
  */
 function NavDropdown({
   group,
   pathname,
   hovered,
   onHover,
+  open,
+  onToggle,
+  onClose,
 }: {
   group: NavGroup;
   pathname: string;
   hovered: boolean;
   onHover: () => void;
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
 }) {
   const groupActive = group.links.some((link) => isActive(pathname, link.href));
 
   return (
-    <div className="site-nav-group" onMouseEnter={onHover}>
+    <div
+      className="site-nav-group"
+      data-open={open || undefined}
+      onMouseEnter={onHover}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          onClose();
+          e.currentTarget.querySelector<HTMLButtonElement>('.site-nav-group-trigger')?.focus();
+        }
+      }}
+      // Si el foco sale del grupo entero, el menú se cierra: si no, quedaba
+      // abierto tras tabular fuera de él.
+      onBlur={(e) => {
+        if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) onClose();
+      }}
+    >
       <button
         type="button"
         className="site-nav-link site-nav-group-trigger"
-        aria-expanded={hovered}
+        aria-expanded={open}
         data-active={groupActive || undefined}
+        onClick={onToggle}
         style={{ position: 'relative', padding: '6px 12px', zIndex: 1 }}
       >
         {hovered && <NavPill />}
@@ -116,6 +143,7 @@ function NavDropdown({
             href={link.href}
             className="site-nav-menu-link"
             aria-current={isActive(pathname, link.href) ? 'page' : undefined}
+            onClick={onClose}
           >
             {link.label}
           </Link>
@@ -129,6 +157,8 @@ export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [hoveredPath, setHoveredPath] = useState(pathname);
+  // Apertura explícita (clic/teclado), independiente del hover del ratón.
+  const [grupoAbierto, setGrupoAbierto] = useState<string | null>(null);
 
   return (
     <nav className="site-nav">
@@ -175,6 +205,9 @@ export function Nav() {
               pathname={pathname}
               hovered={hoveredPath === group.label}
               onHover={() => setHoveredPath(group.label)}
+              open={grupoAbierto === group.label}
+              onToggle={() => setGrupoAbierto((actual) => (actual === group.label ? null : group.label))}
+              onClose={() => setGrupoAbierto(null)}
             />
           ))}
 

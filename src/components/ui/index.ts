@@ -12,7 +12,9 @@ export type { FadeInProps } from './FadeIn';
 export { MicroLabel } from './MicroLabel';
 export type { MicroLabelProps } from './MicroLabel';
 
-export { NetworkBackground } from './NetworkBackground';
+// Se reexporta la variante diferida: el fondo vive en el layout raiz y no
+// debe arrastrar three.js al bundle inicial de todas las rutas.
+export { NetworkBackground } from './NetworkBackgroundLazy';
 
 export { StatBlock } from './StatBlock';
 export type { StatBlockProps } from './StatBlock';

@@ -1,14 +1,7 @@
-// Cliente para la API pública del BCRP (Banco Central de Reserva del Perú).
-// Docs: https://estadisticas.bcrp.gob.pe/estadisticas/series/ayuda/api
-// Sin autenticación. Máx. 10 códigos por request, misma frecuencia.
-//
-// NOTA: se usa el módulo `https` de Node directamente en vez de `fetch` global.
-// El fetch instrumentado de Next.js (data cache) devolvía de forma intermitente
-// respuestas corruptas/truncadas para este dominio específico en desarrollo; con
-// `https.get` directo el problema no se reproduce.
-import https from 'node:https';
-
-const BCRP_BASE = 'https://estadisticas.bcrp.gob.pe/estadisticas/series/api';
+// Series de IPC Lima Metropolitana por rubro, para el mapa de inflación
+// desigual. El transporte HTTP y el saneado del JSON viven en
+// `@/lib/bcrp/client` (compartidos con el cron de indicadores).
+import { fetchSerieBcrp } from '@/lib/bcrp/client';
 
 // Códigos de series IPC Lima Metropolitana (variación % mensual), verificados contra la API real.
 export const BCRP_SERIES = {
@@ -20,17 +13,6 @@ export const BCRP_SERIES = {
 } as const;
 
 export type RubroKey = keyof typeof BCRP_SERIES;
-
-interface BcrpApiResponse {
-  config: {
-    title: string;
-    series: { name: string; dec: string }[];
-  };
-  periods: {
-    name: string; // ej. "Ene.2024"
-    values: string[];
-  }[];
-}
 
 export interface SerieMensual {
   periodo: string; // "YYYY-MM"
@@ -57,70 +39,6 @@ function parsePeriodo(nombre: string): string {
 /**
  * Trae las series de IPC por rubro desde la API del BCRP para un rango de fechas.
  * fechaIni/fechaFin en formato "YYYY-M" (ej. "2023-1").
- */
-// La API del BCRP a veces devuelve, pegado al JSON válido, un warning de PHP o una
-// página HTML (WAF/rate-limit). Se reintenta y se recorta el texto al primer objeto
-// JSON balanceado antes de parsear.
-function extraerJsonBalanceado(texto: string): string {
-  const inicio = texto.indexOf('{');
-  if (inicio === -1) throw new Error('La respuesta del BCRP no contiene JSON');
-
-  let profundidad = 0;
-  for (let i = inicio; i < texto.length; i++) {
-    if (texto[i] === '{') profundidad++;
-    else if (texto[i] === '}') {
-      profundidad--;
-      if (profundidad === 0) return texto.slice(inicio, i + 1);
-    }
-  }
-  throw new Error('JSON del BCRP truncado o desbalanceado');
-}
-
-function getTexto(url: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    https
-      .get(
-        url,
-        {
-          headers: {
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-            Accept: 'application/json,text/plain,*/*',
-          },
-        },
-        (res) => {
-          if (res.statusCode && res.statusCode >= 400) {
-            res.resume();
-            reject(new Error(`BCRP API respondió ${res.statusCode} para ${url}`));
-            return;
-          }
-          const chunks: Buffer[] = [];
-          res.on('data', (c) => chunks.push(c));
-          res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-          res.on('error', reject);
-        },
-      )
-      .on('error', reject);
-  });
-}
-
-async function fetchConReintentos(url: string, intentos = 4): Promise<BcrpApiResponse> {
-  let ultimoError: unknown;
-  for (let i = 0; i < intentos; i++) {
-    try {
-      const texto = await getTexto(url);
-      return JSON.parse(extraerJsonBalanceado(texto));
-    } catch (err) {
-      ultimoError = err;
-      if (i < intentos - 1) await new Promise((r) => setTimeout(r, 500 * (i + 1)));
-    }
-  }
-  throw ultimoError instanceof Error ? ultimoError : new Error('Fallo desconocido consultando BCRP');
-}
-
-/**
- * Trae las series de IPC por rubro desde la API del BCRP para un rango de fechas.
- * fechaIni/fechaFin en formato "YYYY-M" (ej. "2023-1").
  *
  * IMPORTANTE: se pide UN código por request (en vez de los 5 juntos en una sola
  * llamada). La API del BCRP no respeta el orden de los códigos pedidos cuando se
@@ -140,8 +58,7 @@ export async function fetchSeriesIPC(
       // simultáneas con más frecuencia que requests levemente espaciados.
       await new Promise((r) => setTimeout(r, idx * 150));
       const codigo = BCRP_SERIES[rubro];
-      const url = `${BCRP_BASE}/${codigo}/json/${fechaIni}/${fechaFin}`;
-      const data = await fetchConReintentos(url);
+      const data = await fetchSerieBcrp(codigo, { desde: fechaIni, hasta: fechaFin });
 
       return {
         rubro,

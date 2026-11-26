@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { jStat } from 'jstat';
 import { Card, Button, Tag } from '@/components/ui';
+// La matemática financiera vive en @/lib/finanzas para poder testearla sin
+// React (tests/unit/finanzas.test.ts). Aquí solo queda la UI.
+import { van, tir, cambiosDeSigno, wacc, interesCompuesto, type WaccResultado } from '@/lib/finanzas';
 
 // ── Helpers compartidos ─────────────────────────────────────────────────────
 
@@ -108,21 +111,18 @@ function InteresCompuesto() {
       return;
     }
 
-    const capitalFinal = C * Math.pow(1 + i, nn);
-    const aportesFV = i === 0 ? pago * nn : pago * ((Math.pow(1 + i, nn) - 1) / i);
-    const M = capitalFinal + aportesFV;
-    const interes = M - C - pago * nn;
+    const calculo = interesCompuesto({ capital: C, tasa: i, periodos: nn, aporte: pago });
 
     setError(null);
     setResultado({
-      M,
-      capital: capitalFinal,
-      aportes: aportesFV,
-      interes,
-      totalInvertido: C + pago * nn,
+      M: calculo.monto,
+      capital: calculo.capitalFinal,
+      aportes: calculo.aportes,
+      interes: calculo.interes,
+      totalInvertido: calculo.totalInvertido,
       n: nn,
       i,
-      factor: Math.pow(1 + i, nn),
+      factor: calculo.factor,
     });
   }
 
@@ -196,37 +196,12 @@ function parseFlujos(txt: string): number[] {
     .map(Number);
 }
 
-function van(flujos: number[], r: number): number {
-  return flujos.reduce((acc, fc, t) => acc + fc / Math.pow(1 + r, t), 0);
-}
-
-function tir(flujos: number[]): number | null {
-  let lo = -0.9999;
-  let hi = 10;
-  let fLo = van(flujos, lo);
-  let fHi = van(flujos, hi);
-  if (fLo * fHi > 0) return null;
-
-  for (let k = 0; k < 200; k++) {
-    const mid = (lo + hi) / 2;
-    const fMid = van(flujos, mid);
-    if (Math.abs(fMid) < 1e-7) return mid;
-    if (fLo * fMid < 0) {
-      hi = mid;
-      fHi = fMid;
-    } else {
-      lo = mid;
-      fLo = fMid;
-    }
-  }
-  return (lo + hi) / 2;
-}
-
 interface VanTirResultado {
   van0: number;
   t: number | null;
   r: number;
   periodos: number;
+  convencional: boolean;
 }
 
 function VanTir() {
@@ -246,7 +221,13 @@ function VanTir() {
     }
 
     setError(null);
-    setResultado({ van0: van(flujos, r), t: tir(flujos), r, periodos: flujos.length - 1 });
+    setResultado({
+      van0: van(flujos, r),
+      t: tir(flujos),
+      r,
+      periodos: flujos.length - 1,
+      convencional: cambiosDeSigno(flujos) === 1,
+    });
   }
 
   return (
@@ -301,9 +282,151 @@ function VanTir() {
             </strong>
             .{' '}
             {resultado.t !== null &&
+              resultado.convencional &&
               (resultado.t > resultado.r
                 ? `Como la TIR (${nf(resultado.t * 100)}%) supera la tasa de descuento (${nf(resultado.r * 100)}%), el proyecto crea valor.`
                 : `Como la TIR (${nf(resultado.t * 100)}%) es menor que la tasa de descuento (${nf(resultado.r * 100)}%), el proyecto destruye valor.`)}
+          </p>
+          {resultado.t !== null && !resultado.convencional && (
+            <p style={{ ...interpStyle, color: 'var(--accent)' }}>
+              Ojo: tus flujos cambian de signo más de una vez (flujos no convencionales). En ese caso la TIR puede
+              tener varias soluciones y la regla &laquo;TIR &gt; tasa de descuento = buen proyecto&raquo; deja de ser
+              fiable. Decide con el VAN.
+            </p>
+          )}
+        </div>
+      )}
+    </CalcCard>
+  );
+}
+
+// ── WACC — costo promedio ponderado de capital ────────────────────────────────
+
+/**
+ * La portada y el <title> de esta página anunciaban "VAN/TIR/WACC" desde hacía
+ * tiempo, pero la calculadora de WACC nunca existió.
+ *
+ * WACC = (E/V)·Re + (D/V)·Rd·(1−Tc)
+ */
+function Wacc() {
+  const [equity, setEquity] = useState('600000');
+  const [deuda, setDeuda] = useState('400000');
+  const [re, setRe] = useState('14');
+  const [rd, setRd] = useState('9');
+  const [tc, setTc] = useState('29.5');
+  const [resultado, setResultado] = useState<WaccResultado | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function calcular() {
+    const E = parseFloat(equity);
+    const D = parseFloat(deuda);
+    const costeEquity = parseFloat(re) / 100;
+    const costeDeuda = parseFloat(rd) / 100;
+    const impuesto = parseFloat(tc) / 100;
+
+    if ([E, D, costeEquity, costeDeuda, impuesto].some(Number.isNaN) || E < 0 || D < 0) {
+      setError('Revisa los valores: E y D no pueden ser negativos.');
+      setResultado(null);
+      return;
+    }
+
+    if (impuesto < 0 || impuesto >= 1) {
+      setError('La tasa impositiva debe estar entre 0 % y 99 %.');
+      setResultado(null);
+      return;
+    }
+
+    const calculo = wacc({ equity: E, deuda: D, costeEquity, costeDeuda, impuesto });
+    if (!calculo) {
+      setError('El valor total de la empresa (E + D) debe ser mayor que cero.');
+      setResultado(null);
+      return;
+    }
+
+    setError(null);
+    setResultado(calculo);
+  }
+
+  return (
+    <CalcCard
+      title="WACC — costo promedio ponderado de capital"
+      sub="La tasa mínima que un proyecto debe rendir para no destruir valor. Es la tasa de descuento natural para el VAN de arriba."
+    >
+      <div style={fieldGridStyle}>
+        <div>
+          <label style={labelStyle} htmlFor="wacc-e">
+            Valor del patrimonio (E)
+          </label>
+          <input id="wacc-e" style={inputStyle} type="number" step="any" min="0" value={equity} onChange={(e) => setEquity(e.target.value)} />
+        </div>
+        <div>
+          <label style={labelStyle} htmlFor="wacc-d">
+            Valor de la deuda (D)
+          </label>
+          <input id="wacc-d" style={inputStyle} type="number" step="any" min="0" value={deuda} onChange={(e) => setDeuda(e.target.value)} />
+        </div>
+        <div>
+          <label style={labelStyle} htmlFor="wacc-re">
+            Costo del patrimonio (% Re)
+          </label>
+          <input id="wacc-re" style={inputStyle} type="number" step="any" value={re} onChange={(e) => setRe(e.target.value)} />
+        </div>
+        <div>
+          <label style={labelStyle} htmlFor="wacc-rd">
+            Costo de la deuda (% Rd)
+          </label>
+          <input id="wacc-rd" style={inputStyle} type="number" step="any" value={rd} onChange={(e) => setRd(e.target.value)} />
+        </div>
+        <div>
+          <label style={labelStyle} htmlFor="wacc-tc">
+            Tasa impositiva (% Tc)
+          </label>
+          <input id="wacc-tc" style={inputStyle} type="number" step="any" min="0" max="99" value={tc} onChange={(e) => setTc(e.target.value)} />
+        </div>
+      </div>
+      <span style={formulaStyle}>WACC = (E/V)·Re + (D/V)·Rd·(1−Tc), con V = E + D</span>
+      <div style={{ marginTop: 16 }}>
+        <Button variant="solid" onClick={calcular}>
+          Calcular WACC
+        </Button>
+      </div>
+      {error && <p style={errorStyle}>{error}</p>}
+      {resultado && (
+        <div style={resultBoxStyle}>
+          <div style={headlineStyle}>WACC = {nf(resultado.wacc * 100)}%</div>
+          <table style={tableStyle}>
+            <tbody>
+              <tr>
+                <td style={tdStyle}>Valor total de la empresa (V = E + D)</td>
+                <td style={tdStyle}>{nf(resultado.V)}</td>
+              </tr>
+              <tr>
+                <td style={tdStyle}>Peso del patrimonio (E/V)</td>
+                <td style={tdStyle}>{nf(resultado.pesoEquity * 100, 1)}%</td>
+              </tr>
+              <tr>
+                <td style={tdStyle}>Peso de la deuda (D/V)</td>
+                <td style={tdStyle}>{nf(resultado.pesoDeuda * 100, 1)}%</td>
+              </tr>
+              <tr>
+                <td style={tdStyle}>Costo de la deuda después de impuestos</td>
+                <td style={tdStyle}>{nf(resultado.rdDespuesImpuestos * 100)}%</td>
+              </tr>
+              <tr>
+                <td style={tdStyle}>Ahorro por escudo fiscal</td>
+                <td style={tdStyle}>−{nf(resultado.escudoFiscal * 100)} pp</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style={interpStyle}>
+            Un proyecto de riesgo similar al de la empresa necesita rendir más de{' '}
+            <strong>{nf(resultado.wacc * 100)}%</strong> para crear valor. Usa esta cifra como tasa de descuento en
+            la calculadora de VAN. Los intereses de la deuda son deducibles, así que su costo efectivo baja de{' '}
+            {nf(parseFloat(rd))}% a {nf(resultado.rdDespuesImpuestos * 100)}%: es el escudo fiscal.
+          </p>
+          <p style={{ ...interpStyle, fontSize: 12 }}>
+            Supuestos: pesos a valor de mercado y estructura de capital estable. El WACC deja de ser la tasa correcta
+            si el proyecto tiene un riesgo distinto al del negocio o si la deuda cambia mucho a lo largo de su vida.
           </p>
         </div>
       )}
@@ -444,8 +567,8 @@ function PruebaHipotesis() {
             Como el valor-p ({resultado.p < 0.0001 ? '<0.0001' : nf(resultado.p, 4)}){' '}
             {resultado.rechaza ? 'es menor' : 'no es menor'} que α ({nf(resultado.alfa, 3)}),{' '}
             {resultado.rechaza
-              ? 'hay evidencia estadística suficiente para afirmar la hipótesis alternativa.'
-              : 'no hay evidencia suficiente para rechazar la media hipotética.'}
+              ? 'hay evidencia estadística suficiente para rechazar H₀ a favor de la alternativa. Rechazar H₀ no la demuestra: solo indica que los datos son poco compatibles con la media hipotética.'
+              : 'no hay evidencia suficiente para rechazar la media hipotética. Eso no prueba que H₀ sea cierta, solo que los datos no la contradicen.'}
           </p>
         </div>
       )}
@@ -612,6 +735,11 @@ const IPC: Record<number, number> = {
 const SH_FIN = 2025;
 const SH_ANIOS = Array.from({ length: SH_FIN - 1950 + 1 }, (_, i) => 1950 + i);
 
+/**
+ * La tabla IPC llega hasta el ultimo anio CERRADO (SH_FIN). Llamar al
+ * resultado "soles de hoy" era impreciso: son soles de fin de ese anio, y la
+ * diferencia crece segun avanza el anio en curso. Se etiqueta explicitamente.
+ */
 function shMoneda(a: number) {
   return a <= 1984 ? 'Soles de oro (S/o)' : a <= 1990 ? 'Intis (I/.)' : 'Soles (S/)';
 }
@@ -630,6 +758,7 @@ function SolesHistoricos() {
   const [monto, setMonto] = useState('100');
   const [anio, setAnio] = useState('1990');
   const [resultado, setResultado] = useState<SolesResultado | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const anioNum = parseInt(anio, 10);
 
@@ -640,7 +769,15 @@ function SolesHistoricos() {
   }
 
   function calcular() {
-    const montoNum = parseFloat(monto) || 0;
+    const montoNum = parseFloat(monto);
+    // Antes un campo vacio o con texto caia a 0 en silencio y devolvia
+    // "0 soles de 1990 = S/ 0", sin decir que el dato era invalido.
+    if (Number.isNaN(montoNum) || montoNum < 0) {
+      setError('Escribe un monto válido (un número mayor o igual que cero).');
+      setResultado(null);
+      return;
+    }
+    setError(null);
     let indice = 1;
     for (let t = anioNum + 1; t <= SH_FIN; t++) indice *= 1 + IPC[t] / 100;
     const hoy = (montoNum / shFactorMoneda(anioNum)) * indice;
@@ -656,7 +793,7 @@ function SolesHistoricos() {
         : `Cálculo con inflación acumulada del IPC entre fin de ${anioNum} y fin de ${SH_FIN}.`;
 
     setResultado({
-      headline: `${montoNum.toLocaleString('es-PE')} ${shMoneda(anioNum).toLowerCase()} de ${anioNum} ≈ S/ ${fmt(hoy)} de hoy`,
+      headline: `${montoNum.toLocaleString('es-PE')} ${shMoneda(anioNum).toLowerCase()} de ${anioNum} ≈ S/ ${fmt(hoy)} de ${SH_FIN}`,
       acumTexto,
       factorTexto: `×${fmt(indice)}`,
       nota,
@@ -665,7 +802,7 @@ function SolesHistoricos() {
 
   return (
     <CalcCard
-      title="Conversor histórico: ¿cuánto vale ese dinero hoy?"
+      title={`Conversor histórico: ¿cuánto valdría ese dinero en ${SH_FIN}?`}
       sub="Ajusta un monto del pasado por la inflación acumulada del Perú (serie oficial del IPC, BCRP). Maneja los tres signos monetarios: sol de oro (hasta 1984), inti (1985–1990) y sol actual (desde 1991)."
     >
       <div style={fieldGridStyle}>
@@ -684,15 +821,24 @@ function SolesHistoricos() {
           </select>
         </div>
         <div>
-          <label style={labelStyle}>Moneda de ese año</label>
-          <input style={inputStyle} type="text" value={shMoneda(anioNum)} disabled />
+          <label style={labelStyle} htmlFor="sh-moneda">
+            Moneda de ese año
+          </label>
+          <input
+            id="sh-moneda"
+            style={{ ...inputStyle, color: 'var(--text-muted)' }}
+            type="text"
+            value={shMoneda(anioNum)}
+            readOnly
+          />
         </div>
       </div>
       <div style={{ marginTop: 16 }}>
         <Button variant="solid" onClick={calcular}>
-          Convertir a soles de hoy
+          Convertir a soles de {SH_FIN}
         </Button>
       </div>
+      {error && <p style={errorStyle}>{error}</p>}
       {resultado && (
         <div style={resultBoxStyle}>
           <div style={headlineStyle}>{resultado.headline}</div>
@@ -725,7 +871,9 @@ function SolesHistoricos() {
         >
           BCRPData, serie PM05197PA
         </a>
-        . Conversión monetaria: 1 sol = 1 000 000 de intis = 1 000 000 000 de soles de oro. Cálculo referencial a fin de cada año.
+        . Conversión monetaria: 1 sol = 1 000 000 de intis = 1 000 000 000 de soles de oro. Cálculo referencial a
+        fin de cada año; la serie llega hasta el cierre de {SH_FIN}, el último año completo, así que el resultado
+        está expresado en soles de ese momento y no incluye la inflación corrida del año en curso.
       </p>
     </CalcCard>
   );
@@ -744,12 +892,38 @@ const TABS: { id: Tab; label: string }[] = [
 export function Calculadoras() {
   const [tab, setTab] = useState<Tab>('financiera');
 
+  // Las pestañas eran <button> sueltos: un lector de pantalla los anunciaba
+  // como botones independientes, sin decir cuál estaba activo ni cuántos había.
+  // Con roles de tablist/tab, aria-selected y navegación por flechas se
+  // comportan como el widget que aparentan ser.
+  function moverFoco(e: React.KeyboardEvent<HTMLDivElement>) {
+    const direccion = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (direccion === 0) return;
+    e.preventDefault();
+
+    const actual = TABS.findIndex((t) => t.id === tab);
+    const siguiente = TABS[(actual + direccion + TABS.length) % TABS.length];
+    setTab(siguiente.id);
+    document.getElementById(`tab-${siguiente.id}`)?.focus();
+  }
+
   return (
     <div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 32, justifyContent: 'center' }}>
+      <div
+        role="tablist"
+        aria-label="Tipo de calculadora"
+        onKeyDown={moverFoco}
+        style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 32, justifyContent: 'center' }}
+      >
         {TABS.map((t) => (
           <button
             key={t.id}
+            id={`tab-${t.id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
             style={{
               padding: '10px 20px',
@@ -768,18 +942,23 @@ export function Calculadoras() {
       </div>
 
       {tab === 'financiera' && (
-        <div>
+        <div role="tabpanel" id="panel-financiera" aria-labelledby="tab-financiera">
           <InteresCompuesto />
           <VanTir />
+          <Wacc />
         </div>
       )}
       {tab === 'estadistica' && (
-        <div>
+        <div role="tabpanel" id="panel-estadistica" aria-labelledby="tab-estadistica">
           <PruebaHipotesis />
           <Anova />
         </div>
       )}
-      {tab === 'soles' && <SolesHistoricos />}
+      {tab === 'soles' && (
+        <div role="tabpanel" id="panel-soles" aria-labelledby="tab-soles">
+          <SolesHistoricos />
+        </div>
+      )}
     </div>
   );
 }

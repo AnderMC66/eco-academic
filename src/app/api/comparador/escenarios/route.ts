@@ -11,7 +11,6 @@ import { CreateEscenarioCommand } from '../../../../application/comparador/comma
 export async function GET() {
   const handler = new GetEscenariosConRespuestasHandler(
     GetServiceProvider().escenarioRepository,
-    GetServiceProvider().escuelaRepository,
     GetServiceProvider().escenarioRespuestaRepository,
   );
   const result = await handler.Handle();

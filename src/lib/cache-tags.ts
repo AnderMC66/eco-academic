@@ -18,7 +18,6 @@ export const CacheTags = {
   recursos: 'recursos',
   categoriasRecursos: 'categorias-recursos',
   indicadores: 'indicadores',
-  config: 'config',
 } as const;
 
 export type CacheTag = (typeof CacheTags)[keyof typeof CacheTags];

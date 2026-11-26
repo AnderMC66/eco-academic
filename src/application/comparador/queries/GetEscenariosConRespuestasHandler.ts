@@ -1,5 +1,4 @@
 import { IEscenarioRepository } from '../../../domain/interfaces/IEscenarioRepository';
-import { IEscuelaRepository } from '../../../domain/interfaces/IEscuelaRepository';
 import { IEscenarioRespuestaRepository } from '../../../domain/interfaces/IEscenarioRespuestaRepository';
 import { Escenario } from '../../../domain/entities/Escenario';
 import { EscenarioRespuesta } from '../../../domain/entities/EscenarioRespuesta';
@@ -11,9 +10,10 @@ export interface EscenarioConRespuestas {
 }
 
 export class GetEscenariosConRespuestasHandler {
+  // `escuelaRepository` estaba en la firma pero Handle() nunca lo usaba: las
+  // escuelas se leen aparte con GetEscuelasHandler.
   constructor(
     private readonly escenarioRepository: IEscenarioRepository,
-    private readonly escuelaRepository: IEscuelaRepository,
     private readonly escenarioRespuestaRepository: IEscenarioRespuestaRepository,
   ) {}
 

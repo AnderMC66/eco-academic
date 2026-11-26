@@ -14,6 +14,28 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: '/materias', destination: '/#materias', permanent: true }];
   },
+
+  // El proyecto no enviaba ninguna cabecera de seguridad. Estas son las que
+  // no rompen nada en un sitio de contenido y cubren clickjacking, sniffing
+  // de MIME, fuga de referrer y permisos de dispositivo que aquí no se usan.
+  //
+  // No se añade Content-Security-Policy: el sitio usa estilos inline por
+  // todas partes (design system con `style={{}}`), así que una CSP útil
+  // exigiría nonces en cada render y es un cambio bastante mayor.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

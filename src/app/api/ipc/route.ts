@@ -14,6 +14,19 @@ async function getSeries(desde: string, hasta: string) {
   return fetchSeriesIPC(desde, hasta);
 }
 
+/** Periodo en el formato que espera la API del BCRP: "YYYY-M" (ej. "2023-1"). */
+const PERIODO_REGEX = /^(19|20)\d{2}-(0?[1-9]|1[0-2])$/;
+
+/**
+ * `desde` y `hasta` llegan del query string y se interpolan en la ruta de la
+ * URL que se pide al BCRP, además de entrar en la clave de `use cache`. Sin
+ * validarlos, cualquiera podía manipular esa ruta saliente y, sobre todo,
+ * inflar la caché con claves distintas hasta desalojar las entradas útiles.
+ */
+function periodoValido(valor: string): boolean {
+  return PERIODO_REGEX.test(valor);
+}
+
 /**
  * GET /api/ipc?desde=2023-1&hasta=2026-6
  * Proxy cacheado a la API del BCRP: series de IPC Lima Metropolitana por rubro.
@@ -24,6 +37,17 @@ export async function GET(request: Request) {
   const desde = searchParams.get('desde') ?? '2023-1';
   const hasta = searchParams.get('hasta') ?? defaultHasta();
 
+  if (!periodoValido(desde) || !periodoValido(hasta)) {
+    return NextResponse.json(
+      { error: 'Los parámetros "desde" y "hasta" deben tener el formato AAAA-M (ej. 2023-1).' },
+      { status: 400 },
+    );
+  }
+
+  if (comparablePorMes(desde) > comparablePorMes(hasta)) {
+    return NextResponse.json({ error: '"desde" no puede ser posterior a "hasta".' }, { status: 400 });
+  }
+
   try {
     const series = await getSeries(desde, hasta);
     return NextResponse.json({ desde, hasta, series });
@@ -33,6 +57,12 @@ export async function GET(request: Request) {
       { status: 502 },
     );
   }
+}
+
+/** "2024-3" -> 24291, para ordenar periodos sin construir Date. */
+function comparablePorMes(periodo: string): number {
+  const [anio, mes] = periodo.split('-');
+  return Number(anio) * 12 + Number(mes);
 }
 
 function defaultHasta(): string {

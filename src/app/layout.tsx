@@ -24,12 +24,23 @@ export const metadata: Metadata = {
   },
   description:
     'Aprende Economía desde cero. Conceptos fundamentales explicados de forma simple: macroeconomía, microeconomía, estadística, matemáticas y economía política.',
-  authors: [{ name: 'RACAPIA.MM', url: 'https://github.com/rodrigocapiz67-tech' }],
+  authors: [{ name: 'RACAPIA.MM', url: 'https://github.com/AnderMC66' }],
   creator: 'RACAPIA.MM',
+  // La imagen la genera app/opengraph-image.tsx; Next la inyecta sola en
+  // openGraph.images y twitter.images, para esta ruta y todas las que no
+  // declaren la suya.
   openGraph: {
     siteName: 'EconoAcadémica',
     locale: 'es_PE',
     type: 'website',
+  },
+  // Sin `twitter`, X y el resto de clientes que leen esta familia de etiquetas
+  // caían a una tarjeta pequeña sin imagen destacada.
+  twitter: {
+    card: 'summary_large_image',
+  },
+  alternates: {
+    canonical: '/',
   },
 };
 

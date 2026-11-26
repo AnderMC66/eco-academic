@@ -15,8 +15,8 @@ export default function Simulador3DPage() {
         Simulador 3D: Flujo Circular de la Economía
       </h1>
       <p style={{ color: 'var(--text-muted)', maxWidth: '60ch', marginBottom: 24 }}>
-        Visualiza cómo el dinero fluye entre los sectores económicos. Arrastra para rotar, scroll para zoom, clic en
-        un nodo para más información.
+        Visualiza cómo el dinero fluye entre los sectores económicos. Arrastra para rotar y haz clic en un nodo
+        para ver su detalle. El zoom está desactivado a propósito para no secuestrar el scroll de la página.
       </p>
       <Simulador3D />
     </main>

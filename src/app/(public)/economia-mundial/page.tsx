@@ -14,26 +14,37 @@ export const metadata = {
   description: 'Perspectiva macroeconómica global y ranking comparativo de países con datos del Banco Mundial.',
 };
 
-// Map de países a su bandera para la interfaz
-const FLAGS: Record<string, string> = {
-  'PE': '🇵🇪',
-  'CL': '🇨🇱',
-  'CO': '🇨🇴',
-  'MX': '🇲🇽',
-  'US': '🇺🇸',
-  'AR': '🇦🇷',
-  'BR': '🇧🇷',
+// Países del panel. El orden aquí define el de la consulta; la tabla se
+// reordena luego por valor. 'US' estaba en el mapa de banderas pero nunca se
+// pedía a la API, así que era una entrada muerta.
+const PAISES: Record<string, string> = {
+  PE: '🇵🇪',
+  CL: '🇨🇱',
+  CO: '🇨🇴',
+  MX: '🇲🇽',
+  AR: '🇦🇷',
+  BR: '🇧🇷',
 };
 
-// Formateadores
-const formatBillions = (value: number | null) => {
-  if (!value) return 'N/D';
-  return `$${(value / 1e9).toFixed(1)} B`;
+const CODIGOS_PAIS = Object.keys(PAISES).map((c) => c.toLowerCase()).join(';');
+
+// Formateadores.
+//
+// Ojo con `if (!value)`: 0 es un valor perfectamente válido para ambos
+// indicadores (una inflación de 0.00% es un dato, no un fallo) y se estaba
+// mostrando como 'N/D'. La comprobación correcta es contra null/undefined.
+//
+// Y `B`: en español un billón son 10¹², no 10⁹. La cifra está en miles de
+// millones, así que se etiqueta como tal en vez de con una «B» que en un sitio
+// de economía en español se lee mil veces más grande de lo que es.
+const formatMilesDeMillones = (value: number | null) => {
+  if (value == null) return 'N/D';
+  return `$${(value / 1e9).toLocaleString('es-PE', { maximumFractionDigits: 1 })} mil M`;
 };
 
 const formatPercent = (value: number | null) => {
-  if (!value) return 'N/D';
-  return `${value.toFixed(2)}%`;
+  if (value == null) return 'N/D';
+  return `${value.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 };
 
 interface WorldBankRow {
@@ -59,11 +70,17 @@ async function fetchWorldBankIndicator(indicatorCode: string): Promise<WorldBank
   'use cache';
   cacheLife('days');
 
-  const url = `https://api.worldbank.org/v2/country/pe;cl;co;mx;ar;br/indicator/${indicatorCode}?format=json&date=2022`;
+  // `mrnev=1` = most recent non-empty value: el Banco Mundial devuelve, por
+  // cada país, su último dato disponible con su año. Antes esto era
+  // `date=2022` fijo, así que la página mostraba cifras de 2022 de forma
+  // indefinida y el pie afirmaba que era "el último cierre comparable".
+  const url = `https://api.worldbank.org/v2/country/${CODIGOS_PAIS}/indicator/${indicatorCode}?format=json&mrnev=1`;
 
   try {
     const res = await fetch(url, {
-      signal: AbortSignal.timeout(3500),
+      // El resultado se cachea un día entero: vale más esperar un poco que
+      // renderizar la tabla vacía porque el Banco Mundial tardó 4 segundos.
+      signal: AbortSignal.timeout(8000),
       headers: { Accept: 'application/json' },
     });
 
@@ -139,12 +156,12 @@ export default async function EconomiaMundialPage() {
                   <tr key={row.countryId}>
                     <td>
                       <div className={styles.countryRow}>
-                        <span className={styles.flag}>{FLAGS[row.countryId] || '🌎'}</span>
+                        <span className={styles.flag}>{PAISES[row.countryId] || '🌎'}</span>
                         <span>{row.countryName}</span>
                       </div>
                     </td>
                     <td style={{ color: 'var(--text-muted)' }}>{row.year}</td>
-                    <td>{formatBillions(row.value)}</td>
+                    <td>{formatMilesDeMillones(row.value)}</td>
                   </tr>
                 ))
               ) : (
@@ -176,7 +193,7 @@ export default async function EconomiaMundialPage() {
                   <tr key={row.countryId}>
                     <td>
                       <div className={styles.countryRow}>
-                        <span className={styles.flag}>{FLAGS[row.countryId] || '🌎'}</span>
+                        <span className={styles.flag}>{PAISES[row.countryId] || '🌎'}</span>
                         <span>{row.countryName}</span>
                       </div>
                     </td>
@@ -197,7 +214,11 @@ export default async function EconomiaMundialPage() {
 
       <div className={styles.sourceInfo}>
         <p>Datos proporcionados por la API pública del Banco Mundial (World Bank Group).</p>
-        <p>Los valores corresponden al año de referencia 2022, el último cierre comparable para todos los países del panel.</p>
+        <p>
+          Cada fila muestra el último dato disponible para ese país, con su año de referencia en la columna
+          &quot;Año Ref.&quot;. El Banco Mundial no cierra todos los países a la vez, así que los años pueden
+          diferir entre filas.
+        </p>
       </div>
     </main>
   );

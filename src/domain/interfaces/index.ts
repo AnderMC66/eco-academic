@@ -9,4 +9,3 @@ export type { IEscenarioRepository } from './IEscenarioRepository';
 export type { IEscenarioRespuestaRepository } from './IEscenarioRespuestaRepository';
 export type { ICategoriaRecursoRepository } from './ICategoriaRecursoRepository';
 export type { IRecursoRepository } from './IRecursoRepository';
-export type { IConfigRepository } from './IConfigRepository';

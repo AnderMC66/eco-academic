@@ -331,8 +331,13 @@ textarea.form-input {
 }
 
 /* ── Grupos desplegables del nav ──
-   Se abren con hover y con :focus-within, para que la navegación por teclado
-   llegue a los enlaces sin necesitar ratón. */
+   Tres formas de abrirse, y las tres importan:
+   - :hover        → ratón.
+   - :focus-within → tabular hasta un enlace del menú.
+   - [data-open]   → el disparador se pulsó con clic, Enter o Espacio. Antes el
+                     <button> no tenía onClick: anunciaba aria-expanded pero al
+                     pulsarlo no ocurría nada, así que con teclado había que
+                     tabular a ciegas por dentro de un menú invisible. */
 .site-nav-group {
   position: relative;
 }
@@ -377,7 +382,8 @@ textarea.form-input {
 }
 
 .site-nav-group:hover .site-nav-menu,
-.site-nav-group:focus-within .site-nav-menu {
+.site-nav-group:focus-within .site-nav-menu,
+.site-nav-group[data-open='true'] .site-nav-menu {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);

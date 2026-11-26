@@ -3,6 +3,13 @@ import { revalidateTag } from 'next/cache';
 import { CacheTags } from '@/lib/cache-tags';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { UpsertIndicadorHandler, type UpsertIndicadorCommand } from '@/application/indicadores';
+import {
+  fetchSerieBcrp,
+  indiceDeSerie,
+  ultimoValor,
+  valorAnterior,
+  type BcrpApiResponse,
+} from '@/lib/bcrp/client';
 
 /**
  * Sincroniza los indicadores con `fuente: 'api'` desde fuentes externas.
@@ -12,76 +19,12 @@ import { UpsertIndicadorHandler, type UpsertIndicadorCommand } from '@/applicati
  * cuando la variable de entorno CRON_SECRET está configurada en el proyecto.
  */
 
-interface BcrpSeries {
-  config: { series: { name: string }[] };
-  periods: { name: string; values: string[] }[];
-}
-
 /**
- * La API de BCRP a veces pega un warning de PHP después del JSON válido
- * (bug intermitente de su backend, no depende de nuestros parámetros). Se
- * extrae solo el primer objeto JSON completo y se ignora lo que sobre.
+ * Lee una serie del BCRP por fragmento de nombre y arma dirección/cambio
+ * contra el periodo anterior. El transporte HTTP, el saneado del JSON (el
+ * backend del BCRP a veces pega un warning de PHP detrás del JSON válido) y
+ * los reintentos viven en `@/lib/bcrp/client`.
  */
-function parsePrimerJson(texto: string): BcrpSeries | null {
-  let profundidad = 0;
-  let dentroDeString = false;
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto[i];
-    if (dentroDeString) {
-      if (c === '\\') i++;
-      else if (c === '"') dentroDeString = false;
-      continue;
-    }
-    if (c === '"') dentroDeString = true;
-    else if (c === '{') profundidad++;
-    else if (c === '}') {
-      profundidad--;
-      if (profundidad === 0) {
-        try {
-          return JSON.parse(texto.slice(0, i + 1));
-        } catch {
-          return null;
-        }
-      }
-    }
-  }
-  return null;
-}
-
-async function fetchBcrp(codigos: string): Promise<BcrpSeries | null> {
-  const resp = await fetch(`https://estadisticas.bcrp.gob.pe/estadisticas/series/api/${codigos}/json`);
-  if (!resp.ok) return null;
-  return parsePrimerJson(await resp.text());
-}
-
-/**
- * BCRP no respeta el orden de los códigos pedidos en la URL: el orden real
- * de `values` por periodo sale de `config.series`. Por eso se busca el
- * índice por un fragmento único del nombre en vez de asumir la posición.
- */
-function indiceDeSerie(data: BcrpSeries, fragmento: string): number {
-  return data.config.series.findIndex((s) => s.name.includes(fragmento));
-}
-
-/** Último periodo con valor numérico válido (BCRP marca faltantes como "n.d."). */
-function ultimoValor(data: BcrpSeries, indiceSerie: number): { indicePeriodo: number; valor: number } | null {
-  for (let i = data.periods.length - 1; i >= 0; i--) {
-    const raw = data.periods[i]?.values?.[indiceSerie];
-    const valor = raw !== undefined ? Number(raw) : NaN;
-    if (!Number.isNaN(valor)) return { indicePeriodo: i, valor };
-  }
-  return null;
-}
-
-function penultimoValor(data: BcrpSeries, indiceSerie: number, antesDe: number): number | null {
-  for (let i = antesDe - 1; i >= 0; i--) {
-    const raw = data.periods[i]?.values?.[indiceSerie];
-    const valor = raw !== undefined ? Number(raw) : NaN;
-    if (!Number.isNaN(valor)) return valor;
-  }
-  return null;
-}
-
 function direccionYCambio(
   actual: number,
   anterior: number | null,
@@ -97,13 +40,22 @@ function direccionYCambio(
 }
 
 /** Ubica una serie por fragmento de nombre, toma su último valor válido y arma dirección/cambio contra el periodo anterior. */
-function leerSerie(data: BcrpSeries, fragmentoNombre: string, unidad: 'pp' | 'pb') {
+function leerSerie(data: BcrpApiResponse, fragmentoNombre: string, unidad: 'pp' | 'pb') {
   const indiceSerie = indiceDeSerie(data, fragmentoNombre);
   if (indiceSerie === -1) return null;
   const ultimo = ultimoValor(data, indiceSerie);
   if (!ultimo) return null;
-  const anterior = penultimoValor(data, indiceSerie, ultimo.indicePeriodo);
+  const anterior = valorAnterior(data, indiceSerie, ultimo.indicePeriodo);
   return { valor: ultimo.valor, ...direccionYCambio(ultimo.valor, anterior, unidad) };
+}
+
+/** `null` en vez de lanzar: un fallo del BCRP no debe tumbar el resto del cron. */
+async function fetchBcrp(codigos: string): Promise<BcrpApiResponse | null> {
+  try {
+    return await fetchSerieBcrp(codigos);
+  } catch {
+    return null;
+  }
 }
 
 export async function GET(request: NextRequest) {

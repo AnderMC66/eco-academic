@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "migrate:seed": "node scripts/migrate/generate-seed.mjs",
-    "migrate:verify": "node scripts/migrate/verify-seed.mjs"
+    "migrate:verify": "node scripts/migrate/verify-seed.mjs",
+    "test:unit": "node --test --import tsx tests/unit/*.test.ts",
+    "test": "npm run typecheck && npm run lint && npm run test:unit && npm run test:db",
+    "test:db": "tsx tests/db/seguridad-rls.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
@@ -19,7 +22,6 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "chart.js": "^4.5.1",
-    "d3-geo": "^3.1.1",
     "framer-motion": "^12.42.2",
     "jstat": "^1.9.6",
     "lucide-react": "^1.23.0",

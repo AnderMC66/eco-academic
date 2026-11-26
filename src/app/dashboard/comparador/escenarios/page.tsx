@@ -9,7 +9,6 @@ export default async function EscenariosPage() {
   const sp = GetServiceProvider();
   const result = await new GetEscenariosConRespuestasHandler(
     sp.escenarioRepository,
-    sp.escuelaRepository,
     sp.escenarioRespuestaRepository,
   ).Handle();
 
