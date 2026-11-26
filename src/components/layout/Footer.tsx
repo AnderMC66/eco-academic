@@ -18,6 +18,7 @@ const CONTENIDO = [
   { href: '/pensamiento-economico', label: 'Pensamiento Económico' },
   { href: '/comparador-escuelas', label: 'Comparador de Escuelas' },
   { href: '/economia-peruana', label: 'Economía Peruana' },
+  { href: '/economia-regional', label: 'Explorador Regional' },
   { href: '/recursos', label: 'Recursos' },
 ];
 

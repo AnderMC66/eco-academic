@@ -30,9 +30,9 @@ async function DashboardAutenticado({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <div className="dashboard-shell">
       <SidebarNav isAdmin={user.rol === 'admin'} />
-      <main style={{ flex: 1, padding: 'var(--space-8) var(--space-8)' }}>{children}</main>
+      <main className="dashboard-main">{children}</main>
     </div>
   );
 }

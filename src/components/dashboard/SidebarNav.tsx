@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { Menu, X } from 'lucide-react';
 import { SignOut } from '@/infrastructure/auth/AuthActions';
 import { Button } from '@/components/ui';
 
@@ -25,6 +27,7 @@ function isActive(pathname: string, href: string): boolean {
 export function SidebarNav({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
 
   async function handleSignOut() {
     await SignOut();
@@ -33,56 +36,61 @@ export function SidebarNav({ isAdmin }: { isAdmin: boolean }) {
   }
 
   return (
-    <aside
-      style={{
-        width: 240,
-        flexShrink: 0,
-        borderRight: '1px solid var(--border-hairline)',
-        padding: 'var(--space-6) var(--space-4)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-        minHeight: '100vh',
-      }}
-    >
-      <Link
-        href="/"
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 11,
-          color: 'var(--text-muted)',
-          marginBottom: 'var(--space-6)',
-        }}
-      >
-        ← Volver al sitio
-      </Link>
-
-      {SECTIONS.map((section) => (
+    <aside className="dashboard-sidebar">
+      <div className="dashboard-sidebar-header">
         <Link
-          key={section.href}
-          href={section.href}
-          className="sidebar-link"
-          aria-current={isActive(pathname, section.href) ? 'page' : undefined}
+          href="/"
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: 11,
+            color: 'var(--text-muted)',
+          }}
         >
-          {section.label}
+          ← Volver al sitio
         </Link>
-      ))}
 
-      {isAdmin && (
-        <Link
-          href="/dashboard/usuarios"
-          className="sidebar-link"
-          aria-current={isActive(pathname, '/dashboard/usuarios') ? 'page' : undefined}
+        <button
+          type="button"
+          className="dashboard-sidebar-toggle"
+          aria-expanded={open}
+          aria-controls="dashboard-sidebar-links"
+          aria-label={open ? 'Cerrar menú del panel' : 'Abrir menú del panel'}
+          onClick={() => setOpen((v) => !v)}
         >
-          Usuarios
-        </Link>
-      )}
-
-      <div style={{ marginTop: 'var(--space-8)' }}>
-        <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>
-          Cerrar sesión
-        </Button>
+          {open ? <X size={18} /> : <Menu size={18} />}
+        </button>
       </div>
+
+      <nav id="dashboard-sidebar-links" className={`dashboard-sidebar-links${open ? ' open' : ''}`}>
+        {SECTIONS.map((section) => (
+          <Link
+            key={section.href}
+            href={section.href}
+            className="sidebar-link"
+            aria-current={isActive(pathname, section.href) ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            {section.label}
+          </Link>
+        ))}
+
+        {isAdmin && (
+          <Link
+            href="/dashboard/usuarios"
+            className="sidebar-link"
+            aria-current={isActive(pathname, '/dashboard/usuarios') ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            Usuarios
+          </Link>
+        )}
+
+        <div style={{ marginTop: 'var(--space-8)' }}>
+          <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>
+            Cerrar sesión
+          </Button>
+        </div>
+      </nav>
     </aside>
   );
 }

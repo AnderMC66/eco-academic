@@ -202,7 +202,7 @@ export default async function Home() {
                   <StatBlock
                     label="PEN / USD"
                     value={penUsd.valor}
-                    change={`▲ ${penUsd.cambio}`}
+                    change={penUsd.cambio || undefined}
                     direction={penUsd.direccion}
                     size="sm"
                   />

@@ -13,42 +13,19 @@ import {
 } from 'chart.js';
 import { Scatter } from 'react-chartjs-2';
 import { Card, Button } from '@/components/ui';
+import {
+  elasticidadArco,
+  resolverMercado,
+  type OfertaDemandaParams,
+  type OfertaDemandaResultado,
+} from '@/lib/microeconomia';
 
 ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, Legend);
 
-interface Params {
-  a: number; // demanda: precio máximo (intercepto)
-  b: number; // demanda: pendiente
-  c: number; // oferta: precio mínimo (intercepto)
-  d: number; // oferta: pendiente
-  t: number; // impuesto por unidad
-}
-
-const DEFAULTS: Params = { a: 100, b: 1, c: 20, d: 1, t: 0 };
+const DEFAULTS: OfertaDemandaParams = { a: 100, b: 1, c: 20, d: 1, t: 0 };
 
 const fmt = (n: number) => n.toLocaleString('es-PE', { maximumFractionDigits: 1 });
 const money = (n: number) => 'S/ ' + n.toLocaleString('es-PE', { maximumFractionDigits: 0 });
-
-/**
- * Núcleo económico: modelo lineal de oferta y demanda.
- * Demanda: P = a − b·Q. Oferta: P = c + d·Q. Con impuesto al productor,
- * la oferta efectiva sube a P = c + t + d·Q.
- */
-function solve(p: Params) {
-  const { a, b, c, d, t } = p;
-  const q0 = (a - c) / (b + d);
-  const p0 = a - b * q0;
-  const q = Math.max(0, (a - c - t) / (b + d));
-  const pc = a - b * q; // precio que paga el consumidor
-  const pp = pc - t; // precio que recibe el productor
-  const cs = 0.5 * (a - pc) * q; // excedente del consumidor
-  const ps = 0.5 * (pp - c) * q; // excedente del productor
-  const tax = t * q; // recaudación fiscal
-  const dwl = 0.5 * t * Math.max(0, q0 - q); // pérdida de peso muerto
-  return { q0, p0, q, pc, pp, cs, ps, tax, dwl, ...p };
-}
-
-type Resultado = ReturnType<typeof solve>;
 
 const COLORS = {
   demanda: '#FF4757',
@@ -58,7 +35,7 @@ const COLORS = {
   text: '#94a3b8',
 };
 
-function buildChartData(r: Resultado) {
+function buildChartData(r: OfertaDemandaResultado) {
   const qMax = Math.max(r.a / r.b, (r.a - r.c) / (r.b + r.d)) * 1.15;
   const step = qMax / 40;
   const demanda: { x: number; y: number }[] = [];
@@ -218,11 +195,11 @@ function StatTile({ label, value, sub, color }: { label: string; value: string; 
 }
 
 export function SimuladorOfertaDemanda() {
-  const [params, setParams] = useState<Params>(DEFAULTS);
-  const r = useMemo(() => solve(params), [params]);
+  const [params, setParams] = useState<OfertaDemandaParams>(DEFAULTS);
+  const r = useMemo(() => resolverMercado(params), [params]);
   const chartData = useMemo(() => buildChartData(r), [r]);
 
-  function set<K extends keyof Params>(key: K, value: number) {
+  function set<K extends keyof OfertaDemandaParams>(key: K, value: number) {
     setParams((prev) => ({ ...prev, [key]: value }));
   }
 
@@ -236,7 +213,7 @@ export function SimuladorOfertaDemanda() {
   }, [r]);
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: 32, alignItems: 'start' }}>
+    <div className="sim-grid">
       <Card>
         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', marginBottom: 16 }}>Controles</h3>
         <Slider label="Demanda: precio máximo (a)" value={params.a} min={40} max={140} step={1} hint="Cuánto pagaría el primer consumidor (intercepto)." onChange={(v) => set('a', v)} />
@@ -282,32 +259,7 @@ export function CalculadoraElasticidad() {
   const [p1, setP1] = useState(10);
   const [p2, setP2] = useState(8);
 
-  const resultado = useMemo(() => {
-    if ([q1, q2, p1, p2].some((n) => Number.isNaN(n)) || q1 + q2 === 0 || p1 + p2 === 0 || p2 - p1 === 0) {
-      return null;
-    }
-    const dQ = (q2 - q1) / ((q1 + q2) / 2);
-    const dP = (p2 - p1) / ((p1 + p2) / 2);
-    const e = Math.abs(dQ / dP);
-
-    let clase: string;
-    let interp: string;
-    let color: string;
-    if (e > 1.0001) {
-      clase = 'Demanda ELÁSTICA (E > 1)';
-      interp = 'La cantidad responde más que proporcionalmente al precio. Bajar el precio aumentaría el ingreso total.';
-      color = 'var(--brand)';
-    } else if (e < 0.9999) {
-      clase = 'Demanda INELÁSTICA (E < 1)';
-      interp = 'La cantidad responde poco al precio. Subir el precio aumentaría el ingreso total (típico de bienes de primera necesidad).';
-      color = 'var(--data-down)';
-    } else {
-      clase = 'Elasticidad UNITARIA (E = 1)';
-      interp = 'El cambio porcentual en cantidad iguala al del precio. El ingreso total no cambia.';
-      color = 'var(--accent)';
-    }
-    return { e, clase, interp, color };
-  }, [q1, q2, p1, p2]);
+  const resultado = useMemo(() => elasticidadArco(q1, q2, p1, p2), [q1, q2, p1, p2]);
 
   return (
     <Card style={{ marginTop: 32 }}>

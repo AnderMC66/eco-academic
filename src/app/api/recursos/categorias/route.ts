@@ -1,7 +1,7 @@
 import { revalidateTag } from 'next/cache';
 import { CacheTags } from '@/lib/cache-tags';
 import { NextRequest, NextResponse } from 'next/server';
-import { InternalError, PUBLIC_CACHE_HEADERS } from '@/lib/api-helpers';
+import { InternalError, InvalidSlugResponse, PUBLIC_CACHE_HEADERS, ParseJsonBody, SLUG_REGEX } from '@/lib/api-helpers';
 import { GetCurrentUser } from '../../../../infrastructure/auth/GetCurrentUser';
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetCategoriasRecursosHandler } from '../../../../application/recursos/queries/GetCategoriasRecursosHandler';
@@ -28,10 +28,28 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No tienes permisos' }, { status: 403 });
   }
 
-  const body: CreateCategoriaRecursoCommand = await request.json();
+  const body = await ParseJsonBody(request);
+  if (!body) {
+    return NextResponse.json({ error: 'Cuerpo JSON inválido' }, { status: 400 });
+  }
+
+  if (!body.slug || !body.nombre) {
+    return NextResponse.json({ error: 'slug y nombre son obligatorios' }, { status: 400 });
+  }
+
+  if (!SLUG_REGEX.test(String(body.slug))) {
+    return InvalidSlugResponse();
+  }
+
+  const command: CreateCategoriaRecursoCommand = {
+    slug: String(body.slug),
+    nombre: String(body.nombre),
+    icono: body.icono ? String(body.icono) : 'folder',
+    orden: typeof body.orden === 'number' ? body.orden : 0,
+  };
 
   const handler = new CreateCategoriaRecursoHandler(GetServiceProvider().categoriaRecursoRepository);
-  const result = await handler.Handle(body);
+  const result = await handler.Handle(command);
 
   if (result.isFailure) {
     return InternalError('/api/recursos/categorias', result.error);

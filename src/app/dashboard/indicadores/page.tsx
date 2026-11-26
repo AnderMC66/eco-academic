@@ -1,6 +1,7 @@
 import { GetServiceProvider } from '@/infrastructure/DependencyInjection';
 import { GetIndicadoresHandler } from '@/application/indicadores';
 import { IndicadorRow } from '@/components/dashboard/IndicadorRow';
+import { SyncIndicadoresButton } from '@/components/dashboard/SyncIndicadoresButton';
 
 export const metadata = { title: 'Indicadores' };
 
@@ -24,7 +25,19 @@ export default async function IndicadoresAdminPage() {
 
   return (
     <div>
-      <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)', marginBottom: 8 }}>Indicadores</h1>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 16,
+          flexWrap: 'wrap',
+          marginBottom: 8,
+        }}
+      >
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)' }}>Indicadores</h1>
+        <SyncIndicadoresButton />
+      </div>
       <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>
         El ticker y el panel de datos leen de aquí. Los indicadores con fuente &quot;api&quot; se
         sobrescriben periódicamente por el job de sincronización — edítalos solo si necesitas un

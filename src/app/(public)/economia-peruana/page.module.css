@@ -274,14 +274,3 @@
   line-height: 1.5;
   color: var(--text-muted);
 }
-
-.adBox {
-  background: var(--surface-well);
-  border: 1px solid var(--border-soft);
-  padding: 24px;
-  text-align: center;
-  font-family: var(--font-playfair);
-  color: var(--text-muted);
-  font-style: italic;
-  font-size: 13px;
-}

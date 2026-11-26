@@ -51,29 +51,38 @@ export default function PeruMap({ datos, min, max, seleccionado, onSelect }: Per
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
+                  tabIndex={0}
+                  role="button"
+                  aria-pressed={isSelected}
+                  aria-label={d ? `${d.nombre}: inflación efectiva ${d.valor.toFixed(1)}%` : nombreGeo}
                   onMouseEnter={() => setHover(d ?? null)}
                   onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(d ?? null)}
+                  onBlur={() => setHover(null)}
                   onClick={() => onSelect(nombreGeo)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelect(nombreGeo);
+                    }
+                  }}
                   style={{
                     default: {
                       fill,
-                      stroke: 'var(--background)',
+                      stroke: isSelected ? 'var(--brand)' : 'var(--background)',
                       strokeWidth: isSelected ? 1.75 : 0.75,
-                      outline: 'none',
                       cursor: 'pointer',
                     },
                     hover: {
                       fill,
                       stroke: 'var(--brand)',
                       strokeWidth: 1.25,
-                      outline: 'none',
                       cursor: 'pointer',
                     },
                     pressed: {
                       fill,
                       stroke: 'var(--brand)',
                       strokeWidth: 1.5,
-                      outline: 'none',
                     },
                   }}
                 />

@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { getCasosPeru } from '@/lib/content';
 import { CacheTags } from '@/lib/cache-tags';
+import { fetchSerieBcrp, indiceDeSerie, ultimoValor } from '@/lib/bcrp/client';
 import { MarkdownRenderer } from '@/components/content/MarkdownRenderer';
 import { getIcon } from '@/lib/icon-map';
 import styles from './page.module.css';
@@ -11,44 +12,47 @@ export const metadata = {
 };
 
 /**
- * Cifras del BCRP. Si la API falla se devuelve `null` por serie y la UI lo
- * dice explícitamente: antes se caía a valores inventados ("3.40", "2.15")
- * presentados como datos en vivo, que en un sitio académico es peor que no
- * mostrar nada.
+ * Cifras del BCRP vía `@/lib/bcrp/client` (https directo, saneado de warnings
+ * PHP, reintentos ante WAF y salto de `"n.d."`). Si una serie falla se
+ * devuelve `null` y la UI lo indica explícitamente.
  */
 async function fetchBcrpData(): Promise<{
   dolar: string | null;
   inflacion: string | null;
   tasa: string | null;
 }> {
-  const fetchSerie = async (url: string): Promise<string | null> => {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const text = await res.text();
-      // El API del BCRP a veces devuelve un error HTML de PHP al final del JSON
-      const cleanJson = text.split('<br />')[0].split('<font')[0].trim();
-      const data = JSON.parse(cleanJson);
-      const valor = parseFloat(data.periods[data.periods.length - 1].values[0]);
-      return Number.isNaN(valor) ? null : valor.toFixed(2);
-    } catch (e) {
-      console.error(`[economia-peruana] BCRP ${url}:`, e);
-      return null;
-    }
-  };
-
-  const [dolar, inflacion, tasa] = await Promise.all([
-    fetchSerie('https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04638PD/json'), // Tipo de Cambio
-    fetchSerie('https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01273PM/json'), // Inflación
-    fetchSerie('https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04722MM/json'), // Tasa Referencia
+  const [resDolar, resMensual] = await Promise.allSettled([
+    fetchSerieBcrp('PD04638PD'), // Tipo de Cambio diario (venta interbancario)
+    fetchSerieBcrp('PD04722MM-PN01273PM'), // Tasa de Referencia + Inflación IPC 12m (mensuales)
   ]);
+
+  let dolar: string | null = null;
+  if (resDolar.status === 'fulfilled') {
+    const ultimo = ultimoValor(resDolar.value, 0);
+    if (ultimo) dolar = ultimo.valor.toFixed(2);
+  } else {
+    console.error('[economia-peruana] BCRP PD04638PD:', resDolar.reason);
+  }
+
+  let inflacion: string | null = null;
+  let tasa: string | null = null;
+  if (resMensual.status === 'fulfilled') {
+    const idxInflacion = indiceDeSerie(resMensual.value, 'IPC');
+    const idxTasa = indiceDeSerie(resMensual.value, 'Tasa de Referencia');
+    const ultInflacion = idxInflacion !== -1 ? ultimoValor(resMensual.value, idxInflacion) : null;
+    const ultTasa = idxTasa !== -1 ? ultimoValor(resMensual.value, idxTasa) : null;
+    if (ultInflacion) inflacion = ultInflacion.valor.toFixed(2);
+    if (ultTasa) tasa = ultTasa.valor.toFixed(2);
+  } else {
+    console.error('[economia-peruana] BCRP PD04722MM-PN01273PM:', resMensual.reason);
+  }
 
   return { dolar, inflacion, tasa };
 }
 
 export default async function EconomiaPeruanaPage() {
   'use cache';
-  cacheTag(CacheTags.casosPeru);
+  cacheTag(CacheTags.casosPeru, CacheTags.indicadores);
   cacheLife('hours');
 
   const casos = await getCasosPeru();

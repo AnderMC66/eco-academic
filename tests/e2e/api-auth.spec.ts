@@ -104,3 +104,8 @@ test('/api/config ya no existe (vertical eliminada por no tener consumidores)', 
   const response = await request.get('/api/config');
   expect(response.status()).toBe(404);
 });
+
+test('POST /api/indicadores/sync sin sesión devuelve 401', async ({ request }) => {
+  const response = await request.post('/api/indicadores/sync');
+  expect(response.status()).toBe(401);
+});

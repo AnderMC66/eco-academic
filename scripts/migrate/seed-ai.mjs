@@ -17,7 +17,7 @@ const nuevasMaterias = [
     nombre: 'Economía Conductual',
     descripcion: 'Estudio de cómo la psicología y los sesgos cognitivos afectan las decisiones económicas de las personas. Desafía la noción del "Homo Economicus" perfectamente racional.',
     icono: 'brain',
-    color: 'purple',
+    color: '#A78BFA',
     orden: 10,
     temas: [
       {
@@ -94,7 +94,7 @@ Uno de los "nudges" más famosos es el diseño de las donaciones de órganos o l
     nombre: 'Finanzas Públicas',
     descripcion: 'Análisis de la intervención del Estado en la economía, incluyendo el gasto público, los impuestos, el déficit fiscal y la deuda soberana.',
     icono: 'landmark',
-    color: 'blue',
+    color: '#00C8E8',
     orden: 11,
     temas: [
       {
@@ -146,7 +146,7 @@ Un sistema tributario moderno busca ser, en su conjunto, **progresivo** para ayu
     nombre: 'Dinero y Banca',
     descripcion: 'Exploración del sistema monetario, la creación de dinero, el rol de los Bancos Centrales y los mecanismos de la inflación.',
     icono: 'banknote',
-    color: 'green',
+    color: '#00C47A',
     orden: 12,
     temas: [
       {
@@ -195,7 +195,7 @@ La política monetaria expansiva busca acelerar la economía, mientras que la co
     nombre: 'Comercio Internacional',
     descripcion: 'Cómo y por qué los países comercian entre sí. Ventajas comparativas, proteccionismo, aranceles y la balanza de pagos.',
     icono: 'globe',
-    color: 'orange',
+    color: '#F0A500',
     orden: 13,
     temas: [
       {

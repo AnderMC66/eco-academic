@@ -129,3 +129,8 @@ test('una ruta inexistente muestra la página 404', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.locator('body')).toBeVisible();
 });
+
+test('el footer enlaza al explorador regional', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('footer a[href="/economia-regional"]')).toBeVisible();
+});
